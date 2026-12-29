@@ -1,0 +1,68 @@
+# Rebuilding the battery widget
+
+What it is for and why it is made this way, so it can be written again. `README.md` says how to install and use it. Version 4 is the first one meant for others.
+
+## Goal
+
+A panel widget that says which battery needs attention and nothing else until asked.
+
+## What was asked for
+
+- The panel stays small: one main battery (the laptop's own, else the lowest device), others only when low, and icons only while something is in use. The rest is in the pop-up.
+- Level and time left for Logitech keyboards and mice, also right while charging.
+- It shows when a program uses the microphone or camera.
+- Keep awake, power mode, and on a laptop the power use and charge limit, in the same pop-up.
+
+## Decisions
+
+| Decision | Why |
+|---|---|
+| One widget for a desktop PC and a laptop (3.1.0, 2026-12-26) | One copy to keep right. Options that make sense only on a laptop show only there |
+| The camera icon follows which programs have `/dev/video*` open (inotify wakes `camera.py`), not Plasma's Camera Indicator | Plasma's sees only cameras used through PipeWire; Firefox, Brave and Zoom can open them directly. A camera that is open without a picture also counts |
+| The microphone icon uses Plasma's volume module, in its own file behind a `Loader` | It reports changes itself, so nothing is polled. It isn't a public module: if an update breaks it, the batteries still show |
+| The Pebble's battery is asked through HID++ feature 0x1000, at most every 2 hours, also across reconnects and restarts | Bluetooth reports 100% while the mouse itself says 50. Each question is a radio message, and a step probably lasts weeks. The limits between steps are those of the kernel driver |
+| One udev rule file, `udev/70-battery-widget.rules`, that the user installs (4.0.0, 2026-12-28; until then only for the Pebble) | Without permission for a device's hidraw node the widget can't ask it: a Pebble shows `?` or its last saved level, and a G915 TKL or G502 X stands still while charging. Before 4.0.0 nothing said so, as Solaar's rule hid it on the computers it was made on. The rule matches the driver `logitech-hidpp-device`, so all that driver's devices, also a few without a battery, but not the receivers. A list of IDs would leave out devices nobody here has. `install.sh` doesn't install it: it needs root, and it lets every program of the user talk to the device |
+| The widget says when it has no permission (`barred` in `read.py`), only while the device is on the cable (4.0.0) | Off the cable the kernel's level is right, so there is nothing to tell |
+| *Copy all* takes only chosen fields: names, types, levels and times (4.0.1; 4.0.0 removed serial numbers and addresses from the full text) | People paste it into public bug reports, and kernel messages can have anything in them. *Details* still shows all. Device names stay, as a report is useless without them |
+| Names from devices go through `Logic.plain` in controls without a plain text setting, and icons through `localIcon` (4.0.1) | Qt shows a name with HTML in it as HTML and fetches its pictures, and Kirigami fetches an icon with a web address. Tested with a local server |
+| An old level, when a mouse doesn't answer, sends no notification (`asof`, 4.0.1) | The battery may have been changed meanwhile |
+| A Logitech mouse and a system keyboard are never the same device, whatever their names (4.0.1) | "Pebble" is also in "Pebble Keys 2 K380s". Plasma gives no better ID than the name, so two devices with the same name share their options |
+| The ID is `io.github.villenur.batteries` and the files are in `~/.local/state/battery-widget` (4.0.0) | The old ID, `local.lightspeed.hover`, used a Logitech product name and could have clashed with someone else's widget. Don't change it again: Plasma would drop the widget from every panel |
+| Keep awake uses Plasma's own switch (`InhibitionControl`), and `Awake.qml` is a singleton (3.2.0, 2026-12-27) | It blocks sleep and screen lock together and reports changes itself. Plasma runs all widgets in one QML engine, so both panels share one block and one end time. Plasma's modules for this aren't public, so each is loaded separately and the batteries still show if one breaks |
+| Power mode is one small line of icons, whose tooltips only name the mode (3.2.2, 2026-12-27) | On the laptop it was tested on (Core Ultra X7 358H) the modes change only the firmware's profile and the processor's energy preference. Top speed, turbo and the visible power limits (40 W, 55 W short) are the same in all three, so there is little to explain |
+| While the laptop charges, a big bolt replaces its icon, a plug when it isn't charging (3.2.2) | The small mark over the icon was hard to see. Mouse and keyboard keep theirs, as it tells which device it is |
+| In Save or Performance a leaf or rocket replaces the laptop's icon in the panel (3.2.3, 2026-12-27) | The laptop picture says nothing. Balanced is the normal state, so it shows no sign. While charging, the bolt stays and the leaf or rocket shows beside it. Option `modeIcon` |
+| Charge limit through UPower's `EnableChargeThreshold` (3.3.0, 2026-12-27) | UPower lets the logged-in user switch it; Plasma's own settings page asks for the password. On a Lenovo it is the `Long_Life` charge type, which doesn't tell where it stops, so the widget says "Stops before 100%" |
+| The laptop's battery is the first one in UPower with `PowerSupply` (4.0.1), not one named `BAT` or `CMB` | Some laptops use other names. The type alone isn't enough: a drawing tablet can be a "battery" too |
+| Watts come from UPower's 30-second readings (3.3.0) | UPower 1.91 has no `Refresh` call any more. While charging it is the power into the battery, not what the laptop uses |
+| New devices and entries without a name or level are recorded, not hidden (3.4.0, 2026-12-27) | A nameless `?` entry once came and went without a trace, and the user should be able to decide about new devices from their details. Simulated causes: a device that has no name yet, or one that Plasma keeps after UPower restarts (`Battery`, `Battery 2`). Entries shorter than a second are not recorded |
+| No built-in exceptions for devices (3.4.1, 2026-12-27): Wacom tablets and a UPS show like any other, and the option for other Logitech devices is gone | The user hides what isn't wanted under *Devices seen*. Two filters stay, against duplicates: devices `read.py` reads itself, matched by name, and the laptop's own battery |
+| A hidden device sends no notifications, laptop-only options show only on a laptop, *Devices seen* can forget a device, and "less often while they sleep" is gone (3.5.0, 2026-12-27) | The slower reading only worked below 120 s, the default. In `configDevices.qml`, don't bind `enabled` to a device's rule: `Kirigami.FormLayout` evaluates it too early and the whole card loses its values (`visible` works) |
+| The device icon is the default, not the battery symbol | The symbol is hard to read and says nothing the number doesn't |
+| GitHub runs only `test_read.py`, the shell scripts' syntax and Gitleaks (2026-12-28) | The QML tests need Plasma 6, which GitHub's Ubuntu 24.04 doesn't have. Actions are fixed to a commit, and the workflow can only read |
+| Logitech readings every 2 minutes, not 30 seconds (3.2.0) | A change of cable is noticed at once through UPower, so only the level is later |
+| Both panels' battery widgets read at whole multiples of the interval | They give Plasma the same command at the same moment, so it runs once for both |
+
+## What did not work
+
+- **Taking the first entry of a Logitech mouse:** on the cable the kernel can list it twice, and the receiver's empty entry hid the charge of an unused mouse (until 4.0.1).
+- **Removing private details from a text with search and replace:** a serial number or computer's name can be written in too many ways. Pick what to copy instead.
+- **Trusting the test's exit code in `test_supply.py` before 4.0.1:** it was 0 also after a failure.
+- **An `id` and a property with the same name in QML:** the id wins without a warning. So in 3.2.0 any Enter in the time field turned keep awake on without an end. The tests had skipped the field; `test_controls.qml` now really clicks and types.
+- **`flash-symbolic` as the charging mark:** in Breeze it is a video symbol. `Mark.qml` draws the bolt and the plug; `K.Icon` doesn't colour an own SVG file.
+- **Expecting "Don't allow" to be temporary:** Plasma saves it in `~/.config/powerdevilrc`, until it is allowed again.
+- **Battery levels from the Linux driver while charging:** they freeze when the cable goes in. Ask the devices directly. But an unused G502 X on a charger counts as disconnected and answers nothing, while the driver's level does rise (seen 2026-12-26). Then use the driver's level, as long as it moves at least every 30 minutes (`IDLE`).
+- **Turning the G915 TKL's voltage straight into percent while charging:** it read over 10 points too high, since the charger lifts the voltage. `CHARGER` (60 mV) is subtracted now. Recorded on 2026-12-26: 3816 mV (51%) before the cable and about 3872 mV 25 seconds after; a charge from 54% at 14:39 rose evenly to 4157 mV at 15:55, stood there, and the keyboard said full at 16:36. So expect about 93% for the last 40 minutes, then 100%. Off the cable it still said 4157 mV 40 minutes later (99%); the table's own 100% is 4186 mV, which is close enough. One charge only: measure again before fine-tuning.
+- **Estimating right after charging:** the level sinks by itself for about 15 minutes. Don't count that as use.
+- **Dropping the measured time when a device sleeps:** the hours left came out at half or less. The time before the sleep must be kept; only a drop of 3 % or more during a gap is left out.
+- **Looking for a fault behind "Created graphical object was not placed in the graphics scene":** Plasma logs it when an options page opens, also for its own *Shortcuts* page. The pages work, so ignore it.
+- **A unit inside a number field ("15%"):** typing 20 over it saved 2. The unit is in the label now.
+
+## How to check a rebuild
+
+1. Run the tests in `README.md`.
+2. Install, restart Plasma and look at every panel that has the widget.
+3. Compare with the device while charging, then unplug. The estimate must not jump.
+4. Use the microphone and camera in a browser: both icons appear, and go again.
+5. Turn keep awake on in one panel: the other must show it too. `systemd-inhibit --list` doesn't show it, but Plasma's `PolicyAgent RequestedInhibitions` does, after about 5 seconds.
+6. With a Logitech device on the cable and without the udev rule or Solaar, the widget must say that it has no permission.

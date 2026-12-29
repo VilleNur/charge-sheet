@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <!-- other batteries in the panel: 0 when low, 1 always, 2 never -->
+    <entry name="panelMode" type="Int"><default>0</default></entry>
+    <!-- auto, laptop, lowest or a battery's id -->
+    <entry name="mainBattery" type="String"><default>auto</default></entry>
+    <entry name="iconStyle" type="Int"><default>1</default></entry>
+    <entry name="showTime" type="Bool"><default>false</default></entry>
+    <!-- 0 off, 1 icon, 2 icon and time left -->
+    <entry name="awakeIcon" type="Int"><default>2</default></entry>
+    <entry name="modeIcon" type="Bool"><default>true</default></entry>
+    <entry name="programsIcon" type="Bool"><default>false</default></entry>
+    <!-- 0 refresh, 1 keep awake -->
+    <entry name="middleClick" type="Int"><default>0</default></entry>
+    <entry name="watts" type="Bool"><default>true</default></entry>
+    <entry name="showLimit" type="Bool"><default>true</default></entry>
+    <entry name="showAwake" type="Bool"><default>true</default></entry>
+    <entry name="showPrograms" type="Bool"><default>true</default></entry>
+    <!-- power mode: 0 on a laptop, 1 always, 2 never -->
+    <entry name="powerMode" type="Int"><default>0</default></entry>
+    <entry name="shortStep" type="Int"><default>10</default></entry>
+    <entry name="longStep" type="Int"><default>60</default></entry>
+    <entry name="endAwakeAt" type="Int"><default>20</default></entry>
+    <entry name="system" type="Bool"><default>true</default></entry>
+    <entry name="showPercent" type="Bool"><default>true</default></entry>
+    <entry name="bolt" type="Bool"><default>true</default></entry>
+    <entry name="useColors" type="Bool"><default>true</default></entry>
+    <entry name="bars" type="Bool"><default>true</default></entry>
+    <entry name="details" type="Bool"><default>true</default></entry>
+    <entry name="history" type="Bool"><default>true</default></entry>
+    <entry name="offline" type="Bool"><default>true</default></entry>
+    <entry name="showMicrophone" type="Bool"><default>true</default></entry>
+    <entry name="showCamera" type="Bool"><default>true</default></entry>
+    <entry name="interval" type="Int"><default>120</default></entry>
+    <entry name="green" type="String"><default>#58ce96</default></entry>
+    <entry name="yellow" type="String"><default>#f2ca59</default></entry>
+    <entry name="yellowAt" type="Int"><default>50</default></entry>
+    <entry name="orange" type="String"><default>#ff964f</default></entry>
+    <entry name="orangeAt" type="Int"><default>30</default></entry>
+    <entry name="red" type="String"><default>#ff626c</default></entry>
+    <entry name="redAt" type="Int"><default>15</default></entry>
+    <entry name="notifyLow" type="Bool"><default>true</default></entry>
+    <entry name="lowThreshold" type="Int"><default>15</default></entry>
+    <entry name="notifyFull" type="Bool"><default>false</default></entry>
+    <entry name="deviceRules" type="String"><default>{}</default></entry>
+  </group>
+</kcfg>

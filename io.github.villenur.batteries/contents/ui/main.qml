@@ -1,0 +1,246 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
+import org.kde.kirigami as K
+import org.kde.plasma.plasmoid
+import org.kde.plasma.core as Core
+import org.kde.plasma.components as C
+import org.kde.plasma.extras as Extras
+import org.kde.plasma.plasma5support as P5
+import "logic.js" as Logic
+
+PlasmoidItem {
+    id: root
+    readonly property var cfg: Plasmoid.configuration
+    readonly property bool vertical: Plasmoid.formFactor === Core.Types.Vertical
+    readonly property alias dataStore: store
+    readonly property string lastUpdate: store.updated ? "Updated " + Qt.formatTime(new Date(store.updated),"HH:mm:ss") : "Reading batteries…"
+    Devices {
+        id: store
+        options: ({interval:root.cfg.interval, history:root.cfg.history, offline:root.cfg.offline,
+                   notify:root.cfg.notifyLow, full:root.cfg.notifyFull,
+                   low:root.cfg.lowThreshold, rules:root.rules})
+    }
+    Loader { id: microphone; active: root.cfg.showMicrophone; source: "Microphone.qml" }
+    Loader { id: camera; active: root.cfg.showCamera; source: "Camera.qml" }
+    Loader { id: power; source: "Power.qml" }
+    Loader { id: profiles; active: root.showProfiles; source: "Profiles.qml" }
+    Loader { id: supplyLoader; active: !!power.item?.laptop; source: "Supply.qml" }
+    readonly property var supply: supplyLoader.item
+    Recorder { ready: store.updated>0; system: power.item?.system ?? []; logitech: store.all }
+    Connections { target: power.item; function onChanged() { store.refresh() } }
+    readonly property bool showProfiles: cfg.powerMode===1 || cfg.powerMode===0 && !!laptop
+    readonly property var profileControl: profiles.item
+    // A power mode worth showing in the panel: any but Balanced
+    readonly property string mode: { const p = cfg.modeIcon && profileControl?.activeProfile || ""; return p==="balanced" ? "" : p }
+    // It takes the place of the laptop's picture, but not of a charging mark: then both show.
+    function modeInstead(d) { return !!mode && d.kind==="laptop" && cfg.iconStyle!==0 && !(cfg.bolt && (d.charging || d.plugged)) }
+    readonly property var rules: parsed(cfg.deviceRules)
+    readonly property var laptop: {
+        const b = power.item?.laptop
+        return !b || rules.laptop?.hide ? null : Object.assign({}, b, {label: (rules.laptop?.name || "").trim() || b.model, order: rules.laptop?.order || 1,
+            low: b.percent>=0 && b.percent<=(rules.laptop?.low || cfg.lowThreshold) && !b.plugged})
+    }
+    readonly property var batteries: (laptop ? [laptop] : []).concat(store.devices,
+        cfg.system && store.updated ? Logic.others(power.item?.system, store.all, rules, cfg.lowThreshold).filter(d => !d.hide) : [])
+        .sort((a,b) => a.order-b.order || a.label.localeCompare(b.label))
+    readonly property var shown: Logic.panel(batteries, cfg.mainBattery, cfg.panelMode)
+    // A forgotten block must not empty the laptop. Only on the way down, so it can still be turned on below the limit.
+    readonly property bool drained: cfg.endAwakeAt>0 && !!power.item?.laptop && !power.item.laptop.plugged && power.item.laptop.percent>=0 && power.item.laptop.percent<=cfg.endAwakeAt
+    onDrainedChanged: if (drained && Awake.on) {
+        Awake.stop("Ended, as the battery is at "+power.item.laptop.percent+"%")
+        messages.connectSource("exec notify-send -a 'Batteries and power' -i kteatime 'Keep awake ended' 'The battery is at "+Number(power.item.laptop.percent)+"%.'")
+    }
+    P5.DataSource { id: messages; engine: "executable"; onNewData: source => disconnectSource(source) }
+    readonly property string awakeText: !Awake.on ? (Awake.note || "Off") : !Awake.until ? "On until you turn it off"+(Awake.note ? " · "+Awake.note : "")
+        : "Until "+Qt.formatTime(new Date(Awake.until),"HH:mm")+" · "+Logic.span(Awake.left)+" left"
+    function parsed(text) { try { const o = JSON.parse(text || "{}"); return o && typeof o==="object" ? o : {} } catch (e) { return {} } }
+    // What is being used now, by which programs
+    readonly property var uses: {
+        const list = []
+        const mic = microphone.item?.apps ?? [], cam = camera.item?.apps ?? []
+        const muted = mic.length>0 && mic.every(a => a.muted)
+        if (mic.length) list.push({title: muted ? "Microphone in use (muted)" : "Microphone in use", muted: muted,
+            icon: muted ? "microphone-sensitivity-muted-symbolic" : "audio-input-microphone-symbolic", apps: mic.map(a => a.name).join(", ")})
+        if (cam.length) list.push({title: "Camera in use", muted: false, icon: "camera-on-symbolic", apps: cam.join(", ")})
+        return list
+    }
+    function iconFor(kind) {
+        return ({laptop:"computer-laptop-symbolic", keyboard:"input-keyboard-symbolic", mouse:"input-mouse-symbolic",
+                 headset:"audio-headphones-symbolic", phone:"smartphone-symbolic"})[kind] ?? "battery-symbolic"
+    }
+    function colorFor(d) {
+        if (!d || d.percent<0 || !cfg.useColors) return K.Theme.textColor
+        if (d.charging || d.full) return cfg.green
+        if (d.steps) return d.step===1 ? cfg.red : d.step/d.steps<=0.5 ? cfg.orange : cfg.green
+        return d.percent<=cfg.redAt ? cfg.red : d.percent<=cfg.orangeAt ? cfg.orange : d.percent<=cfg.yellowAt ? cfg.yellow : cfg.green
+    }
+    // Some mice know only a step, such as 3 of 4
+    function fill(d) { return d.steps ? 100*d.step/d.steps : d.percent }
+    function percentText(d) { return d.steps ? d.step+"/"+d.steps : d.percent<0 ? "?" : (d.approximate ? "~" : "") + d.percent + "%" }
+    // Time until empty or full, for the panel
+    function timeText(d) {
+        if (d.kind==="laptop") return d.minutes>0 && !d.full && !(d.charging && supply?.limited) && (d.charging || !d.plugged) ? Logic.shortSpan(d.minutes) : ""
+        return d.online && !d.charging && !d.full && d.hours>0 ? (d.hours<1 ? Logic.shortSpan(d.hours*60) : Math.round(d.hours)+" h") : ""
+    }
+    function statusText(d) {
+        if (d.kind==="laptop") return Logic.laptopStatus(d, supply, cfg.watts)
+        if (!d.online) return (d.missing ? "Disconnected" : "Asleep or off") +
+            (d.last ? " · Last seen " + Qt.formatDateTime(new Date(d.last*1000),"d MMM HH:mm") : "")
+        if (d.note) return d.note + (d.asof ? " · Level from "+Qt.formatDateTime(new Date(d.asof*1000),"d MMM HH:mm") : "")
+        // Without access the kernel's level stands still on the cable, and so may its "Full".
+        const barred = d.barred ? " · Level may be old: no permission to ask the device, see the README" : ""
+        if (d.full) return "Fully charged"+barred
+        if (d.charging) return "Charging"+barred
+        let text = d.low ? "Low battery" : "On battery"
+        if (cfg.history && !d.id.startsWith("system:") && !d.approximate && d.percent>0) {
+            if (d.hours<0) text+=" · Learning usage"
+            else text+=" · About " + (d.hours<1 ? Math.max(1,Math.round(d.hours*60))+" min" : Math.round(d.hours)+" h") + " of use until empty"
+        }
+        if (d.steps) text+=" · Mouse says "+d.percent+", next step "+d.next
+        return text
+    }
+    Plasmoid.status: batteries.some(d=>d.low) ? Core.Types.NeedsAttentionStatus : Core.Types.ActiveStatus
+    Plasmoid.icon: "input-mouse-battery"
+    toolTipMainText: uses.length ? uses.map(u => u.title).join(" · ") : "Batteries and power"
+    toolTipSubText: uses.map(u => u.title+": "+u.apps).concat(batteries.map(d => d.label+" "+percentText(d)), mode ? ["Power mode: "+Logic.modeName(mode)] : [], Awake.on ? ["Keep awake: "+awakeText] : []).join("\n")
+    toolTipTextFormat: Text.PlainText
+    toolTipItem: Readings {
+        host: root
+        hoverView: true
+        implicitWidth: K.Units.gridUnit * 16
+    }
+    onExpandedChanged: if (root.expanded) store.refresh()
+    compactRepresentation: MouseArea {
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: mouse => { if (mouse.button!==Qt.MiddleButton) root.expanded=!root.expanded
+            else if (root.cfg.middleClick!==1) store.refresh(true)
+            else if (Awake.on) Awake.stop(); else Awake.start(0) }
+        Layout.minimumWidth: root.vertical ? 0 : grid.implicitWidth + 8
+        Layout.preferredWidth: Layout.minimumWidth
+        Layout.minimumHeight: root.vertical ? grid.implicitHeight + 8 : 0
+        Layout.preferredHeight: Layout.minimumHeight
+        GridLayout {
+            id: grid
+            anchors.centerIn: parent
+            columns: root.vertical ? 1 : Math.max(1,icons.count+useIcons.count+3)
+            columnSpacing: K.Units.largeSpacing
+            Repeater {
+                id: useIcons
+                model: root.uses
+                delegate: K.Icon {
+                    required property var modelData
+                    source: modelData.icon
+                    isMask: true
+                    color: modelData.muted ? K.Theme.textColor : K.Theme.negativeTextColor
+                    Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Layout.preferredWidth
+                }
+            }
+            K.Icon {
+                visible: root.cfg.programsIcon && Awake.blocked && !Awake.on
+                source: "system-suspend-inhibited"
+                Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            RowLayout {
+                visible: root.cfg.awakeIcon>0 && Awake.on
+                spacing: 4
+                K.Icon {
+                    source: "kteatime-symbolic"
+                    isMask: true
+                    color: K.Theme.textColor
+                    Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Layout.preferredWidth
+                }
+                C.Label {
+                    visible: root.cfg.awakeIcon===2 && Awake.until>0 && !root.vertical
+                    text: Logic.shortSpan(Awake.left)
+                    font.features: ({"tnum":1})
+                }
+            }
+            K.Icon {
+                visible: !root.shown.length
+                source: "battery-missing-symbolic"
+                Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            K.Icon {
+                visible: !!root.mode && !root.shown.some(root.modeInstead)
+                source: root.mode ? Logic.modeIcon(root.mode) : ""
+                isMask: true
+                color: K.Theme.textColor
+                Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Layout.preferredWidth
+            }
+            Repeater {
+                id: icons
+                model: root.shown
+                delegate: RowLayout {
+                    id: unit
+                    required property var modelData
+                    spacing: 4
+                    opacity: modelData.online ? 1 : 0.6
+                    MiniBattery {
+                        visible: root.cfg.iconStyle===0
+                        percent: root.fill(unit.modelData)
+                        charging: unit.modelData.charging
+                        showBolt: root.cfg.bolt
+                        fillColor: root.colorFor(unit.modelData)
+                        outlineColor: root.colorFor(unit.modelData)
+                    }
+                    // The laptop's icon gives way to a big bolt or plug: there it says nothing the user doesn't know.
+                    readonly property bool marked: root.cfg.bolt && (modelData.charging || !!modelData.plugged)
+                    readonly property bool replaced: marked && modelData.kind==="laptop" && root.cfg.iconStyle!==0
+                    Mark {
+                        visible: unit.replaced
+                        plug: !unit.modelData.charging
+                        edge: false
+                        color: root.colorFor(unit.modelData)
+                        implicitWidth: K.Units.iconSizes.smallMedium - 2
+                    }
+                    K.Icon {
+                        visible: root.cfg.iconStyle!==0 && !unit.replaced
+                        source: root.modeInstead(unit.modelData) ? Logic.modeIcon(root.mode) : root.iconFor(unit.modelData.kind==="laptop" ? "laptop" : root.cfg.iconStyle===2 ? "mouse" : root.cfg.iconStyle===3 ? "keyboard" : unit.modelData.kind)
+                        isMask: true
+                        color: root.colorFor(unit.modelData)
+                        Layout.preferredWidth: K.Units.iconSizes.smallMedium
+                        Layout.preferredHeight: Layout.preferredWidth
+                        Mark {
+                            visible: unit.marked
+                            plug: !unit.modelData.charging
+                            anchors { right: parent.right; bottom: parent.bottom; rightMargin: -3; bottomMargin: -2 }
+                        }
+                    }
+                    C.Label {
+                        visible: root.cfg.showPercent && !root.vertical
+                        text: root.percentText(unit.modelData) + (root.cfg.showTime && root.timeText(unit.modelData) ? " · "+root.timeText(unit.modelData) : "")
+                        color: root.colorFor(unit.modelData)
+                        font.features: ({"tnum":1})
+                    }
+                }
+            }
+        }
+    }
+    fullRepresentation: Extras.Representation {
+        Layout.minimumWidth: K.Units.gridUnit * 17
+        Layout.minimumHeight: content.implicitHeight + header.implicitHeight + 30
+        collapseMarginsHint: true
+        header: Extras.PlasmoidHeading {
+            RowLayout {
+                anchors.fill: parent
+                K.Heading { text: "Batteries and power"; level: 3; Layout.fillWidth: true }
+                C.Label { text: root.lastUpdate; opacity: 0.7; font: K.Theme.smallFont }
+                C.ToolButton { icon.name: "view-refresh-symbolic"; onClicked: store.refresh(true); QQC2.ToolTip.text: "Refresh"; QQC2.ToolTip.visible: hovered }
+            }
+        }
+        ColumnLayout {
+            id: content
+            spacing: K.Units.largeSpacing
+            anchors { left: parent.left; right: parent.right; top: parent.top; margins: K.Units.largeSpacing }
+            Readings { host: root; Layout.fillWidth: true }
+            Controls { host: root; Layout.fillWidth: true }
+        }
+    }
+}

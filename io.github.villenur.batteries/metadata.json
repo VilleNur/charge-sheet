@@ -1,0 +1,16 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [{"Name": "Ville"}],
+    "Id": "io.github.villenur.batteries",
+    "Name": "Batteries and power",
+    "Description": "Batteries of wireless devices and the laptop, keep awake, power mode, microphone and camera use",
+    "Icon": "input-mouse-battery",
+    "Category": "System Information",
+    "Version": "4.0.1",
+    "License": "MIT",
+    "Website": "https://github.com/VilleNur/plasma-battery-widget",
+    "BugReportUrl": "https://github.com/VilleNur/plasma-battery-widget/issues"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

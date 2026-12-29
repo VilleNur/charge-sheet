@@ -1,0 +1,11 @@
+# Lets the logged-in user talk to Logitech devices directly, so the battery widget (read.py) can ask
+# them for their level. Not needed if Solaar is installed: its rule covers the same devices and more.
+# With this, any program you run can do the same: change the device's settings or read what a keyboard sends.
+# The file name must sort before 73-seat-late.rules, which acts on the uaccess tag.
+
+# Everything the kernel's hid-logitech-hidpp driver handles, on a cable or a receiver: the devices whose battery it
+# reads, but also some without one, such as racing wheels. The receiver itself is left out.
+SUBSYSTEM=="hidraw", DRIVERS=="logitech-hidpp-device", TAG+="uaccess"
+
+# The Pebble over Bluetooth, which has no kernel battery driver. The same ID as in read.py's STEPPED.
+SUBSYSTEM=="hidraw", KERNELS=="0005:046D:B021.*", TAG+="uaccess"
