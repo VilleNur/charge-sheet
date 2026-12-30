@@ -44,6 +44,18 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
 
 You need KDE Plasma 6 with its `plasma5support` module, Python 3.9 or newer, and systemd. The camera icon also uses `pw-dump` from PipeWire,
 and notifications use `notify-send` (package `libnotify`). Most Plasma systems have all of these already.
+Then install it in one of these ways. No root is needed.
+
+**Ready-made file:** download `batteries-and-power-<version>.plasmoid` from the [latest release](https://github.com/VilleNur/plasma-battery-widget/releases/latest), and in
+the folder where it is:
+
+```bash
+kpackagetool6 -t Plasma/Applet -i batteries-and-power-*.plasmoid
+```
+
+To update, use a newer file and `-u` instead of `-i`. The [permission rule](#permission-for-logitech-devices) isn't in the file.
+
+**From source:**
 
 ```bash
 git clone https://github.com/VilleNur/plasma-battery-widget.git
@@ -53,7 +65,9 @@ cd plasma-battery-widget
 
 The first time, right-click the panel and choose *Add or Manage Widgets* > *Batteries and power*.
 
-To update, run `git pull` and `./install.sh` in the folder, and then restart Plasma. Your options are kept.
+To update, run `git pull` and `./install.sh` in the folder.
+
+**After an update,** restart Plasma. Your options are kept.
 
 ```bash
 systemctl --user restart plasma-plasmashell
@@ -68,6 +82,9 @@ installed from your distribution's package, you probably have the permission alr
 
 Without it, the level of a G915 TKL or G502 X can stand still while it charges. A Pebble over Bluetooth shows `?`, or an old level such as `3/4`
 if the widget could ask it before. The time beside *No permission to ask it* tells how old that level is.
+
+If you installed the ready-made file, download
+[70-battery-widget.rules](https://github.com/VilleNur/plasma-battery-widget/blob/main/udev/70-battery-widget.rules) into a folder named `udev` first.
 
 ```bash
 sudo install -Dm644 udev/70-battery-widget.rules /etc/udev/rules.d/70-battery-widget.rules

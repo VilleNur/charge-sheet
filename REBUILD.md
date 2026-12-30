@@ -66,3 +66,10 @@ A panel widget that says which battery needs attention and nothing else until as
 4. Use the microphone and camera in a browser: both icons appear, and go again.
 5. Turn keep awake on in one panel: the other must show it too. `systemd-inhibit --list` doesn't show it, but Plasma's `PolicyAgent RequestedInhibitions` does, after about 5 seconds.
 6. With a Logitech device on the cable and without the udev rule or Solaar, the widget must say that it has no permission.
+
+## The file for a release
+
+Since 2026-12-30 a release has a `.plasmoid` file, for people without Git. It comes from the release's tag, with `metadata.json` at the top of the
+archive. The permission rule isn't in it, because Plasma can't install that. `*.plasmoid` files are not in Git.
+
+`git archive --format=zip --add-file=LICENSE -o batteries-and-power-<VERSION>.plasmoid v<VERSION>:io.github.villenur.batteries`
