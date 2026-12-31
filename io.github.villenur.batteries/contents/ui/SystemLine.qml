@@ -86,6 +86,8 @@ ColumnLayout {
         }
         contentItem: RowLayout {
             id: face
+            // The arrow is on the side where the details open.
+            layoutDirection: line.place===2 && !line.onRight ? Qt.RightToLeft : Qt.LeftToRight
             // Goes on to a second line between two values, never inside one.
             Flow {
                 Layout.fillWidth: true
