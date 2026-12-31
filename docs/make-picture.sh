@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 id=io.github.villenur.batteries work=$(mktemp -d); trap 'rm -rf "$work" 2>/dev/null || { sleep 1; rm -rf "$work"; }' EXIT # a program may still be closing
-cp -r $id "$work/pkg"; ui=$work/pkg/contents/ui code=$work/pkg/contents/code
+cp -R $id "$work/pkg"; ui=$work/pkg/contents/ui code=$work/pkg/contents/code
 cat > "$code/read.py" <<'E'
 import json
 d=lambda i,m,k,p,o,**x: dict(dict(id=i,model=m,label=m,kind=k,percent=p,approximate=False,online=True,charging=False,full=False,missing=False,barred=False,low=False,hours=-1,order=o,last=0,hide=False),**x)
@@ -71,7 +71,7 @@ cat >> "$ui/main.qml" <<'E'
 }
 E
 shoot() { # name, colours, Plasma style, icons
-    local d=$work/$1; mkdir -p "$d"/{config,data/plasma/plasmoids,state,cache}; cp -r "$work/pkg" "$d/data/plasma/plasmoids/$id"
+    local d=$work/$1; mkdir -p "$d"/{config,data/plasma/plasmoids,state,cache}; cp -R "$work/pkg" "$d/data/plasma/plasmoids/$id"
     sed -i "s#OUT)#\"$work/$1.png\")#" "$d/data/plasma/plasmoids/$id/contents/ui/main.qml"
     { cat "/usr/share/color-schemes/$2.colors"; printf '[Icons]\nTheme=%s\n' "$4"; } > "$d/config/kdeglobals"; printf '[Theme]\nname=%s\n' "$3" > "$d/config/plasmarc"
     env -u WAYLAND_DISPLAY -u DISPLAY XDG_CONFIG_HOME="$d/config" XDG_DATA_HOME="$d/data" XDG_STATE_HOME="$d/state" XDG_CACHE_HOME="$d/cache" \
