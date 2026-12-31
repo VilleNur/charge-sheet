@@ -7,7 +7,7 @@
     "Description": "Batteries of wireless devices and the laptop, keep awake, power mode, microphone and camera use",
     "Icon": "input-mouse-battery",
     "Category": "System Information",
-    "Version": "4.1.0",
+    "Version": "4.2.0",
     "License": "MIT",
     "Website": "https://github.com/VilleNur/plasma-battery-widget",
     "BugReportUrl": "https://github.com/VilleNur/plasma-battery-widget/issues"
