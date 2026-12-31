@@ -56,6 +56,11 @@ PlasmoidItem {
         Awake.stop("Ended, as the battery is at "+power.item.laptop.percent+"%")
         messages.connectSource("exec notify-send -a 'Batteries and power' -i kteatime 'Keep awake ended' 'The battery is at "+Number(power.item.laptop.percent)+"%.'")
     }
+    // Started by KDE as its own program, so that it stays open if Plasma restarts.
+    function openMonitor() {
+        root.expanded = false
+        messages.connectSource("kstart --application org.kde.plasma-systemmonitor >/dev/null 2>&1 || notify-send -a 'Batteries and power' -i utilities-system-monitor 'System Monitor could not be opened' 'It may not be installed.'")
+    }
     P5.DataSource { id: messages; engine: "executable"; onNewData: source => disconnectSource(source) }
     readonly property string awakeText: !Awake.on ? (Awake.note || "Off") : !Awake.until ? "On until you turn it off"+(Awake.note ? " · "+Awake.note : "")
         : "Until "+Qt.formatTime(new Date(Awake.until),"HH:mm")+" · "+Logic.span(Awake.left)+" left"
@@ -250,6 +255,7 @@ PlasmoidItem {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: K.Units.largeSpacing }
             Readings { host: root; Layout.fillWidth: true }
             Controls { host: root; Layout.fillWidth: true }
+            SystemLine { host: root; Layout.fillWidth: true }
         }
     }
 }

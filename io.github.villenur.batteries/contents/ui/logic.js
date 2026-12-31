@@ -175,3 +175,25 @@ function hideHoverBox(item) {
         if (typeof p.hideImmediately === "function")
             p.hideImmediately();
 }
+
+function systemChosen(cfg) { return ["sysCpu","sysCpuTemp","sysMemory","sysGpu","sysGpuTemp","sysNetwork","sysDisk"].some(k => cfg[k]) }
+// "25", "7.4": in GiB, as System Monitor counts it
+function gib(bytes) { const g = bytes/2**30; return g < 9.95 ? g.toFixed(1) : String(Math.round(g)) }
+// "0 KiB/s", "80 KiB/s", "1.2 MiB/s"
+function speed(bytes) {
+    const k = Math.max(0, bytes)/1024
+    return k < 999.5 ? Math.round(k)+" KiB/s" : (k/1024 < 9.95 ? (k/1024).toFixed(1) : Math.round(k/1024))+" MiB/s"
+}
+// The system info that is chosen and that the computer tells: ["CPU 12% · 50 °C", "Memory 25 / 62 GiB", …]
+function systemParts(v, cfg) {
+    const known = x => typeof x === "number" && isFinite(x), parts = []
+    // No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
+    const both = (on, use, hot, temp) => [on && known(use) ? Math.round(use)+"%" : "", hot && known(temp) && temp > 0 ? Math.round(temp)+" °C" : ""].filter(x => x).join(" · ")
+    const cpu = both(cfg.sysCpu, v.cpu, cfg.sysCpuTemp, v.cpuTemp), gpu = both(cfg.sysGpu, v.gpu, cfg.sysGpuTemp, v.gpuTemp)
+    if (cpu) parts.push("CPU "+cpu)
+    if (cfg.sysMemory && known(v.used) && known(v.total) && v.total > 0) parts.push("Memory "+gib(v.used)+" / "+gib(v.total)+" GiB")
+    if (gpu) parts.push("GPU "+gpu)
+    if (cfg.sysNetwork && known(v.down) && known(v.up)) parts.push("↓ "+speed(v.down)+" ↑ "+speed(v.up))
+    if (cfg.sysDisk && known(v.disk)) parts.push("Disks "+Math.round(v.disk)+"% full")
+    return parts
+}

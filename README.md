@@ -26,6 +26,8 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
   icon is a help, not a guarantee: it can miss a camera used in an unusual way, or show when a program only keeps the camera open.
 - **Keep awake,** also until a set time, and a list of the programs that block sleep.
 - **Power mode,** and on a laptop the power use and the charge limit, if the laptop has one.
+- **System info,** if you want it: one line in the pop-up with processor use and temperature, memory and graphics card, and also network speed and
+  disk space. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open. A click opens System Monitor.
 - **Notifications** when a Logitech device is low, or full if you want.
 - **Devices seen:** an options page that lists every device the widget has met. Hide the ones you don't want there.
 

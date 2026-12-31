@@ -22,11 +22,27 @@ Item {
         width: 330
         host: QtObject { property var cfg: ({showAwake:true, showPrograms:true, showLimit:true, shortStep:10, longStep:60}); property bool showProfiles: true; property var supply: battery; property var profileControl: modes; property string awakeText: "" }
     }
+    SystemLine {
+        id: system
+        y: 400; width: 330
+        reader: "" // no real sensors
+        values: ({cpu:12, cpuTemp:50, used:25*2**30, total:62*2**30, gpu:18})
+        host: QtObject { property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysCpuTemp:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
+    }
     TestCase {
         name: "PopUp"
         when: windowShown
         function find(item, test) { if (item.visible && test(item)) return item; for (const c of item.children) { const f = find(c, test); if (f) return f } return null }
         function press(text) { const b = find(controls, i => i.clicked && i.text === text); verify(b, "button "+text); mouseClick(b); wait(20) }
+        function test_systemLine() {
+            const b = find(system, i => i.clicked && i.Accessible.name.startsWith("System info"))
+            compare(b.Accessible.name, "System info: CPU 12% · 50 °C, Memory 25 / 62 GiB, GPU 18%")
+            mouseClick(b); compare(system.host.opened, 1)
+            const high = system.implicitHeight
+            system.width = 120; tryVerify(() => system.implicitHeight > high, 1000, "goes on to a second line"); system.width = 330
+            system.host.cfg = {showSystem:false, sysCpu:true}; verify(!system.visible)
+            system.host.cfg = {showSystem:true}; verify(!system.visible, "nothing chosen")
+        }
         function field() { return find(controls, i => i.placeholderText !== undefined && i.accepted) }
         function type(text) {
             press(Awake.on && Awake.until ? Qt.formatTime(new Date(Awake.until),"HH:mm") : "Set a time")

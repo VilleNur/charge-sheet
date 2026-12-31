@@ -43,6 +43,9 @@ A panel widget that says which battery needs attention and nothing else until as
 | The settings name no brand, and have no choice for other brands (2026-12-31) | Asked for, also for the reading time: the brand doesn't matter to the user. Single devices can be hidden. What differs is who reads the device, the widget itself or Plasma, so the pages say that. The README names Logitech, as the permission rule and the driver are for it |
 | Devices that Plasma reads also get a last level and time left, but no notifications (2026-12-31) | Asked for as the simple way to support other brands: `update` in `read.py` was never tied to one. `main.qml` sends it Plasma's list, only after the first reading, which tells which devices are its own. Plasma warns about these itself. One without a name isn't remembered, as it can't be recognised again. Turned down for now: HeadsetControl for more headsets, as there is none to test with. Code for each brand: no |
 | A click hides the hover box at once (`hideHoverBox`, 2026-12-31) | Asked for: Plasma keeps it for 0.2 s and fades it, over the pop-up that just opened. `hideImmediately` belongs to an item of Plasma's around the widget, so the parents are searched for it; if a later Plasma lacks it, the box only stays as before |
+| One line of system info in the pop-up, off by default (`SystemLine.qml`, 2026-12-31) | Asked for, for a clean setup where no other widget fits it. Small bars were turned down, as they look like battery levels, and so was a line that opens: a click starts System Monitor instead. Never in the panel or the hover box, where it would have to be read all the time |
+| `Sensors.qml` is loaded only while the line can be seen, also not while the tray shows another widget (2026-12-31) | Plasma's sensor service, `ksystemstats`, starts by itself. Measured open: about 0.3% of one core and 13 MB in all; closed: no processor time. It is in its own file, so if an update breaks the sensors, only the line says "No system info available" |
+| Of several graphics cards, the one with the most memory (2026-12-31) | `gpu/all` mixes the card in use with the processor's idle one. Power isn't offered: it showed 0 W |
 | The device icon is the default, not the battery symbol | The symbol is hard to read and says nothing the number doesn't |
 | GitHub runs only `test_read.py`, the shell scripts' syntax and Gitleaks (2026-12-28) | The QML tests need Plasma 6, which GitHub's Ubuntu 24.04 doesn't have. Actions are fixed to a commit, and the workflow can only read |
 | Logitech readings every 2 minutes, not 30 seconds (3.2.0) | A change of cable is noticed at once through UPower, so only the level is later |
@@ -62,6 +65,7 @@ A panel widget that says which battery needs attention and nothing else until as
 - **Dropping the measured time when a device sleeps:** the hours left came out at half or less. The time before the sleep must be kept; only a drop of 3 % or more during a gap is left out.
 - **Looking for a fault behind "Created graphical object was not placed in the graphics scene":** Plasma logs it when an options page opens, also for its own *Shortcuts* page. The pages work, so ignore it.
 - **A unit inside a number field ("15%"):** typing 20 over it saved 2. The unit is in the label now.
+- **Testing the closed pop-up with `plasmawindowed`:** it quits when its window closes. Put `SystemLine` in a window of your own, with a second one that stays open.
 
 ## How to check a rebuild
 

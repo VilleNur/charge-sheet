@@ -28,6 +28,12 @@ Item {
     property var run
     Timer { id: wait; onTriggered: { t.run(); t.next() } }
     function calculations() {
+        const G = 2**30, every = {sysCpu:true,sysCpuTemp:true,sysMemory:true,sysGpu:true,sysGpuTemp:true,sysNetwork:true,sysDisk:true}, sysAll = {cpu:12.4,cpuTemp:49.6,used:24.9*G,total:61.9*G,gpu:18,gpuTemp:53,down:1.25*2**20,up:80*1024,disk:40.6}
+        eq(Logic.systemParts(sysAll,every), ["CPU 12% · 50 °C","Memory 25 / 62 GiB","GPU 18% · 53 °C","↓ 1.3 MiB/s ↑ 80 KiB/s","Disks 41% full"], "system info")
+        eq(Logic.systemParts(sysAll,{sysCpuTemp:true,sysGpu:true}), ["CPU 50 °C","GPU 18%"], "only what is chosen")
+        eq(Logic.systemParts({cpu:0,cpuTemp:0,used:G,gpu:undefined,gpuTemp:null,down:"",up:NaN},every), ["CPU 0%"], "what isn't known is left out")
+        eq([Logic.systemChosen({}),Logic.systemChosen({showSystem:true}),Logic.systemChosen({sysDisk:true})], [false,false,true], "nothing chosen")
+        eq([0,999*1024,1000*1024,20*2**20].map(Logic.speed).concat([7.44*G,9.96*G].map(Logic.gib)), ["0 KiB/s","999 KiB/s","1.0 MiB/s","20 MiB/s","7.4","10"], "sizes")
         let hidden = 0
         const box = parent => ({parent, hideImmediately: () => hidden++})
         Logic.hideHoverBox({parent:{parent:box({parent:box(null)})}}); Logic.hideHoverBox({parent:null})
