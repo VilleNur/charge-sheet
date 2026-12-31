@@ -116,6 +116,16 @@ Item {
             battery.enabled = false; compare(s.checked, false, "follows a change made elsewhere")
             battery.supported = false; verify(!s.visible, "hidden without a limit"); battery.supported = true
         }
+        function test_long_list() {
+            const before = plasma.requestedInhibitions, make = n => Array.from({length:n}, (x,i) => ({appName:"/usr/bin/p"+i,prettyName:"",icon:"",reason:"Playing audio",behaviors:["sleep"],active:true,allowed:true}))
+            const area = () => find(controls, i => i.contentItem?.contentY !== undefined && i.availableWidth !== undefined)
+            const at = n => { plasma.requestedInhibitions = make(n); wait(100); return area().height }
+            const three = at(3), five = at(5); verify(five > three, "grows up to five"); compare(at(6), five, "not more"); compare(at(9), five)
+            const flick = area().contentItem; verify(flick.contentHeight > five); flick.contentY = 60
+            const changed = make(9); changed[8].allowed = false; plasma.requestedInhibitions = changed; wait(100); compare(flick.contentY, 60, "stays where it was scrolled to")
+            verify(!!find(controls, i => i.clicked && i.text === "Allow"), "and shows the change")
+            compare(at(5), five); compare(flick.contentY, 0, "nothing left to scroll"); plasma.requestedInhibitions = before; wait(100)
+        }
         function test_dont_allow() { press("Don't allow"); compare(plasma.refused, [["/usr/bin/zoom","Call",false]]) }
     }
 }

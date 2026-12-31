@@ -53,13 +53,22 @@ function plain(name) { return String(name || "").replace(/</g,"‹") }
 // An icon's name or a file on this computer. Kirigami would fetch anything with an address, such as "https:".
 function localIcon(icon) { return /^\/?[^:\/][^:]*$/.test(icon || "") ? icon : "" }
 // One row for each program that blocks sleep or the screen lock, or isn't allowed to.
+// Some give no name. Then the reason they give is all that is known, so it becomes the name. Those with different
+// reasons can be different programs. 'about' is what the row says under the name, 'reasons' what Plasma knows it by.
 function programs(requests, own) {
     const found = new Map()
     for (const r of requests || []) {
         if (r.reason === own || /(^|[/.])plasmashell$/.test(r.appName)) continue
-        const id = r.appName || r.prettyName
-        if (!found.has(id)) found.set(id, {app: r.appName, name: programName(r.prettyName || r.appName),
-            icon: localIcon(r.icon) || localIcon(String(r.appName).split("/").pop()), spare: localIcon(spareIcon(r.appName)), reasons: [], sleep: false, lock: false, allowed: false})
+        const given = r.appName || r.prettyName, reason = String(r.reason || "").trim(), id = given || "\n"+reason // no name has a line break
+        const file = String(r.appName).split("/").pop()
+        // Steam's overlay runs beside each game, and Godot is what many games are made with.
+        const steam = file === "gameoverlayui", godot = !given && /\bgodot\b/i.test(reason)
+        if (!found.has(id)) {
+            const spare = localIcon(spareIcon(r.appName))
+            found.set(id, {app: r.appName, name: steam ? "Steam game" : godot ? "Godot game" : given || !reason ? programName(r.prettyName || r.appName) : reason[0].toUpperCase()+reason.slice(1),
+                icon: localIcon(r.icon) || (steam ? "steam" : godot ? "godot" : localIcon(file) || spare), spare: spare,
+                about: given || godot || !reason ? null : ["Gives no name"], reasons: [], sleep: false, lock: false, allowed: false})
+        }
         const p = found.get(id)
         if (r.reason && !p.reasons.includes(r.reason)) p.reasons.push(r.reason)
         const what = Array.from(r.behaviors || [])
@@ -67,6 +76,7 @@ function programs(requests, own) {
         if (what.includes("idle")) p.lock = true
         if (r.allowed) p.allowed = true
     }
+    for (const p of found.values()) p.about = p.about || p.reasons
     return Array.from(found.values()).sort((a,b) => a.name.localeCompare(b.name))
 }
 function blocks(p) {

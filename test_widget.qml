@@ -72,6 +72,9 @@ Item {
         eq(["/opt/brave-origin-bin/brave","/usr/bin/x"].map(Logic.spareIcon), ["brave-origin","application-x-executable"], "icons")
         const req = (appName,reason,behaviors,allowed=true) => ({appName,prettyName:appName,icon:"",reason,behaviors,active:allowed,allowed})
         const p = Logic.programs([req("/o/brave","Video",["idle"]),req("/o/brave","Audio",["sleep"]),req("/o/brave","Audio",["sleep"]),req("","own",["sleep"]),req("/usr/bin/plasmashell","x",["sleep"]),req("zoom","Call",["sleep"],false)],"own")
+        const nameless = Logic.programs([req("","Running Godot Engine Project",["idle"]),req("","playing audio",["sleep"]),req("","",["sleep"]),req("gameoverlayui","Playing a game",["idle"])],"own")
+        eq(nameless.map(x => [x.name,x.about,x.reasons,x.icon]), [["Godot game",["Running Godot Engine Project"],["Running Godot Engine Project"],"godot"],["Playing audio",["Gives no name"],["playing audio"],"application-x-executable"],
+            ["Steam game",["Playing a game"],["Playing a game"],"steam"],["Unknown program",[],[],"application-x-executable"]], "programs without a name")
         eq(p.map(x => [x.name,x.reasons,Logic.blocks(x)]), [["Brave",["Video","Audio"],"blocks sleep and screen lock"],["Zoom",["Call"],"may not block sleep"]], "programs")
         const sys = [["Logitech G502 X LS","mouse",77],["Wacom Intuos Pro M Pen","other",100],["Microsoft Number Pad","keyboard",12],["Logi Pebble","mouse",100]].map(([name,kind,percent]) => ({name,kind,percent,charging:false,full:false}))
         const own = [{model:"G502 X"},{model:"Pebble",hide:true}]

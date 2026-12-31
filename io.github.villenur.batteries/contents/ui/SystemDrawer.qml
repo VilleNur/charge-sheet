@@ -45,7 +45,16 @@ Core.PopupPlasmaWindow {
         function onYChanged() { Qt.callLater(drawer.follow) }
         function onXChanged() { Qt.callLater(drawer.follow) }
     }
+    // With the pop-up kept open, a full-screen game or video covers it: then the drawer goes away too.
+    readonly property bool covered: watch.item?.yes ?? false
+    onCoveredChanged: { visible = !covered; if (visible) Qt.callLater(follow) }
     mainItem: Item {
+        Loader {
+            id: watch
+            active: !!drawer.info?.cfg.pin
+            source: "Covered.qml"
+            onLoaded: item.popup = Qt.binding(() => drawer.popup)
+        }
         ColumnLayout {
             id: content
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: K.Units.largeSpacing }
