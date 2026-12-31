@@ -1,7 +1,7 @@
 {
   "KPackageStructure": "Plasma/Applet",
   "KPlugin": {
-    "Authors": [{"Name": "Ville"}],
+    "Authors": [{"Name": "VilleNur"}],
     "Id": "io.github.villenur.batteries",
     "Name": "Batteries and power",
     "Description": "Batteries of wireless devices and the laptop, keep awake, power mode, microphone and camera use",
