@@ -21,13 +21,15 @@ KCM.SimpleKCM {
     property alias cfg_offline: opt_offline.checked
     property alias cfg_system: opt_system.checked
     property alias cfg_interval: opt_interval.value
+    property bool cfg_notifyLow // chosen under Notifications; only read here
+    property bool cfg_notifyFull
     Choices { id: list }
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing
         Kirigami.FormLayout {
             Layout.fillWidth: true
-            C.CheckBox { id: opt_system; Kirigami.FormData.label: "Show"; text: "All other devices with a battery, not only Logitech" }
-            C.CheckBox { id: opt_offline; text: "Logitech devices also while they are disconnected" }
+            C.CheckBox { id: opt_system; Kirigami.FormData.label: "Show"; text: "Devices of other brands" }
+            C.CheckBox { id: opt_offline; text: "Disconnected Logitech devices" }
             C.SpinBox { id: opt_lowThreshold; Kirigami.FormData.label: "Low means at or below (%)"; from: 1; to: 95; editable: true }
             Item { Kirigami.FormData.isSection: true }
             C.SpinBox { id: opt_interval; Kirigami.FormData.label: "Read Logitech devices every (seconds)"; from: 10; to: 600; editable: true }
@@ -40,7 +42,7 @@ KCM.SimpleKCM {
         }
         Hint {
             Layout.maximumWidth: -1
-            text: "Devices that aren't connected can be hidden or shown under Devices seen. The notification boxes work only while the same notification is on under Notifications, and a hidden device sends none."
+            text: "Devices that aren't connected can be hidden or shown under Devices seen. A notification that is on under Notifications can be turned off here for one device. A hidden device sends none."
         }
         C.Label { visible: !list.batteries.length; text: list.store.error || "No batteries found yet." }
         Repeater {
@@ -69,13 +71,15 @@ KCM.SimpleKCM {
                     }
                     C.CheckBox { text: "Hide in this panel's widget"; checked: !!card.rule.hide; onToggled: page.edit(card.modelData.id,"hide",checked) }
                     C.SpinBox {
-                        Kirigami.FormData.label: "Low at or below (%), 0 = the general level:"
+                        Kirigami.FormData.label: "Low at or below:"
                         from: 0; to: 95
+                        implicitWidth: Kirigami.Units.gridUnit * 11
+                        textFromValue: v => v===0 ? "Same as the others" : v+"%"
                         value: card.rule.low || 0
                         onValueModified: page.edit(card.modelData.id,"low",value)
                     }
-                    C.CheckBox { visible: card.ours && !card.rule.hide; text: "Notify when low"; checked: card.rule.notify !== false; onToggled: page.edit(card.modelData.id,"notify",checked) }
-                    C.CheckBox { visible: card.ours && !card.rule.hide; text: "Notify when fully charged"; checked: card.rule.full !== false; onToggled: page.edit(card.modelData.id,"full",checked) }
+                    C.CheckBox { visible: card.ours && !card.rule.hide && page.cfg_notifyLow; text: "Notify when low"; checked: card.rule.notify !== false; onToggled: page.edit(card.modelData.id,"notify",checked) }
+                    C.CheckBox { visible: card.ours && !card.rule.hide && page.cfg_notifyFull; text: "Notify when fully charged"; checked: card.rule.full !== false; onToggled: page.edit(card.modelData.id,"full",checked) }
                 }
             }
         }

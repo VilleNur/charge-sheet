@@ -20,7 +20,7 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
 - **Right levels while charging.** The Linux kernel doesn't update the levels of some Logitech devices on the cable, such as the G915 TKL
   and G502 X. The widget asks the devices themselves. Some [need permission](#permission-for-logitech-devices) for that.
 - **Time left,** learned from how you use the device.
-- **Hover** over the widget for a box with all the levels. It can be made smaller or turned off under *Pop-up* in the options.
+- **Hover** over the widget for a box with all the levels. It can be made smaller or turned off under *Panel* in the options.
 - **Microphone and camera.** A red icon shows while a program uses one, with the program's name on hover. Both can be switched off. The camera
   icon is a help, not a guarantee: it can miss a camera used in an unusual way, or show when a program only keeps the camera open.
 - **Keep awake,** also until a set time, and a list of the programs that block sleep.
