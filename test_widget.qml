@@ -28,6 +28,10 @@ Item {
     property var run
     Timer { id: wait; onTriggered: { t.run(); t.next() } }
     function calculations() {
+        let hidden = 0
+        const box = parent => ({parent, hideImmediately: () => hidden++})
+        Logic.hideHoverBox({parent:{parent:box({parent:box(null)})}}); Logic.hideHoverBox({parent:null})
+        eq(hidden, 2, "hover boxes around the widget")
         const at = (h,m,d=27) => new Date(2026,11,d,h,m).getTime(), now = at(20,30)
         eq(["23:15","7.05","0730","20:30","24:00","9:7","x",""].map(s => Logic.nextTime(s,now)), [at(23,15),at(7,5,28),at(7,30,28),at(20,30,28),0,0,0,0], "typed times")
         eq(["power-saver","balanced","performance"].map(m => [Logic.modeName(m),Logic.modeIcon(m)]), [["Save","battery-profile-powersave-symbolic"],["Balanced","battery-profile-balanced-symbolic"],["Performance","battery-profile-performance-symbolic"]], "power modes")

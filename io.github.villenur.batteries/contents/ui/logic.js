@@ -154,3 +154,11 @@ function panel(list, main, mode) {
     if (!first) return []
     return list.filter(d => d !== first && (mode === 1 || mode === 0 && d.low)).concat([first])
 }
+
+// Hides Plasma's hover box at once. By itself it stays for 0.2 s after a click and covers the pop-up.
+// The box belongs to an item around the widget, in the panel or in the tray.
+function hideHoverBox(item) {
+    for (let p = item.parent; p; p = p.parent)
+        if (typeof p.hideImmediately === "function")
+            p.hideImmediately();
+}

@@ -114,8 +114,10 @@ PlasmoidItem {
     }
     onExpandedChanged: if (root.expanded) store.refresh()
     compactRepresentation: MouseArea {
+        id: compact
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onPressed: mouse => { if (mouse.button!==Qt.MiddleButton) Logic.hideHoverBox(compact) }
         onClicked: mouse => { if (mouse.button!==Qt.MiddleButton) root.expanded=!root.expanded
             else if (root.cfg.middleClick!==1) store.refresh(true)
             else if (Awake.on) Awake.stop(); else Awake.start(0) }
