@@ -35,6 +35,15 @@ cat > "$ui/Microphone.qml" <<'E'
 import QtQml
 QtObject { property var apps: [{name:"Firefox",muted:false}] }
 E
+cat > "$ui/Sensors.qml" <<'E'
+import QtQuick
+Item { property var cfg; property bool all; property var values: ({cpu:12, used:40, total:100, gpu:18, video:30, videoTotal:100}) }
+E
+# There is no panel here, so the line and its buttons are told to look as they do on one.
+swap() { grep -qF "$2" "$ui/$1" || { echo "Not in $1: $2"; exit 1; }; sed -i "s/$2/$3/" "$ui/$1"; }
+swap main.qml 'corner: ownPopup && cfg.showButtons' 'corner: true'
+swap SystemLine.qml 'place: host.popup ?' 'place: true ?'
+swap SystemLine.qml 'onRight: place>0 &&' 'onRight: false \&\&'
 cat > "$ui/Camera.qml" <<'E'
 import QtQml
 QtObject { property var apps: [] }

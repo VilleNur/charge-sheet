@@ -5,7 +5,7 @@ import org.kde.kirigami as K
 import org.kde.plasma.components as C
 import "logic.js" as Logic
 // Part of the pop-up: system info on one line, and the details after a click on it.
-// They open inside the pop-up or in a drawer. Off by default, and read only while it can be seen.
+// They open inside the pop-up or in a drawer. Read only while it can be seen.
 ColumnLayout {
     id: line
     required property var host
@@ -14,7 +14,7 @@ ColumnLayout {
     property Component corner: null // the pop-up's buttons, when this line is its top row
     // On the desktop there is no pop-up that a drawer could be beside.
     readonly property int place: host.popup ? cfg.sysPlace ?? 0 : 0 // 0 inside, 1 above, 2 beside
-    // The drawer beside the pop-up is as wide as it, and goes to the right if there is no room on the left.
+    // The drawer beside the pop-up is at most about as wide as it, and goes to the right if there is no room on the left.
     readonly property bool onRight: place>0 && host.popup.x - host.popup.width - K.Units.smallSpacing < Screen.virtualX
     readonly property bool inside: open && place===0
     // Details inside go to the side where the pop-up grows. So the line stays under the mouse, for a second click.

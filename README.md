@@ -26,10 +26,10 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
   icon is a help, not a guarantee: it can miss a camera used in an unusual way, or show when a program only keeps the camera open.
 - **Keep awake,** also until a set time, and a list of the programs that block sleep.
 - **Power mode,** and on a laptop the power use and the charge limit, if the laptop has one.
-- **System info,** if you want it: one line in the pop-up with how busy the processor, memory and graphics card are, or their
-  temperatures. A click on it shows more, such as network speed and disk space, inside the pop-up or in a drawer above or beside it. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open.
+- **System info:** one line in the pop-up with how busy the processor, memory and graphics card are, or their
+  temperatures. A click on it shows more, such as network speed and disk space, in a drawer beside the pop-up, or above or inside it. It is read only while the pop-up is open, and can be turned off under *Pop-up* in the options.
 - **Notifications** when a Logitech device is low, or full if you want.
-- **The pop-up in your order:** choose its parts and move them up or down, under *Pop-up* in the options. The row with the title and refresh button can be hidden too.
+- **The pop-up in your order:** choose its parts and move them up or down, under *Pop-up* in the options. A row with the title and a refresh button can be added too.
 - **Settings and keep open** are buttons in the pop-up's top right corner. With the pin on, the pop-up stays open when you click elsewhere. The system tray has its own two.
 - **Your devices, your way:** name them, put them in order and hide the ones you don't want. *Device history* lists every device the widget has met.
 
