@@ -30,5 +30,5 @@ body:
     id: record
     attributes:
       label: Device details
-      description: In the widget's options, *Device history* > *Copy all*. It has the names of your devices, so look through it first. Don't paste from *Details*.
+      description: In the widget's settings, *Device history* > *Copy all*. It has the names of your devices, so look through it first. Don't paste from *Details*.
       render: text

@@ -4,7 +4,7 @@
     "Authors": [{"Name": "VilleNur"}],
     "Id": "io.github.villenur.batteries",
     "Name": "Charge Sheet",
-    "Description": "Batteries of wireless devices and the laptop, keep awake, power mode, microphone and camera use",
+    "Description": "Batteries of wireless devices and the laptop, keep awake, power mode, system info, microphone and camera use",
     "Icon": "input-mouse-battery",
     "Category": "System Information",
     "Version": "4.2.0",
