@@ -14,6 +14,8 @@ ColumnLayout {
     // On the desktop there is no pop-up that a drawer could be beside.
     readonly property int place: host.popup ? cfg.sysPlace ?? 0 : 0 // 0 inside, 1 above, 2 beside
     readonly property bool inside: open && place===0
+    // Details inside go to the side where the pop-up grows. So the line stays under the mouse, for a second click.
+    readonly property bool upwards: place===0 && !!host.growsUp
     readonly property bool wanted: !!cfg.showSystem
     readonly property bool seen: visible && (Window.window?.visible ?? false) // visible is false too when the tray shows another widget
     property var values: loader.item?.values ?? null
@@ -51,6 +53,14 @@ ColumnLayout {
         opacity: 0.78
     }
 
+    component Inside: Loader {
+        Layout.fillWidth: true
+        Layout.leftMargin: K.Units.smallSpacing
+        Layout.rightMargin: K.Units.smallSpacing
+        visible: active
+        sourceComponent: SystemDetails { info: line }
+    }
+    Inside { active: line.inside && line.upwards }
     T.AbstractButton {
         id: button
         Layout.fillWidth: true
@@ -65,10 +75,8 @@ ColumnLayout {
         }
         contentItem: RowLayout {
             id: face
-            C.Label { visible: line.inside; Layout.fillWidth: true; text: "System info"; font.weight: Font.DemiBold }
             // Goes on to a second line between two values, never inside one.
             Flow {
-                visible: !line.inside
                 Layout.fillWidth: true
                 spacing: K.Units.largeSpacing
                 Small {
@@ -76,26 +84,19 @@ ColumnLayout {
                     text: !line.empty ? "System info" : line.late ? "No system info available" : "Reading system info…"
                 }
                 Repeater {
-                    model: line.inside ? [] : line.parts
+                    model: line.parts
                     delegate: Small { required property string modelData; text: modelData }
                 }
             }
             K.Icon {
                 // Points to where the details open, and back.
-                source: "arrow-"+[["down","up"],["up","down"],["left","right"]][line.place][line.open ? 1 : 0]+"-symbolic"
+                source: "arrow-"+(line.place===2 ? ["left","right"] : line.place===1 || line.upwards ? ["up","down"] : ["down","up"])[line.open ? 1 : 0]+"-symbolic"
                 Layout.preferredWidth: K.Units.iconSizes.small
                 Layout.preferredHeight: Layout.preferredWidth
             }
         }
     }
-    Loader {
-        Layout.fillWidth: true
-        Layout.leftMargin: K.Units.smallSpacing
-        Layout.rightMargin: K.Units.smallSpacing
-        active: line.inside
-        visible: active
-        sourceComponent: SystemDetails { info: line }
-    }
+    Inside { active: line.inside && !line.upwards }
     // The drawer is a window of its own. It goes away with the pop-up, and comes back with it.
     Loader {
         id: drawer

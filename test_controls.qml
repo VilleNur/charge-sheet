@@ -35,7 +35,7 @@ Item {
         y: 400; width: 330
         reader: "" // no real sensors
         values: ({cpu:12, cpuTemp:50, used:25*2**30, total:62*2**30, gpu:18, disk:41})
-        host: QtObject { property var popup: null; property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
+        host: QtObject { property var popup: null; property bool growsUp: false; property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
     }
     TestCase {
         name: "PopUp"
@@ -51,6 +51,8 @@ Item {
             tryVerify(() => system.implicitHeight > low, 1000, "grows"); verify(!shows("Open System Monitor")); compare(system.host.opened, 0)
             system.host.cfg = Object.assign({sysMonitor:true}, system.host.cfg)
             const m = find(system, i => i.text === "Open System Monitor" && i.clicked); verify(m); wait(50); mouseClick(m); compare(system.host.opened, 1)
+            const row = () => find(system, i => i.text === "Processor").mapToItem(system, 0, 0).y, bar = () => b.mapToItem(system, 0, 0).y
+            verify(row() > bar(), "below the line"); system.host.growsUp = true; tryVerify(() => row() < bar(), 1000, "above it"); system.host.growsUp = false; wait(50)
             mouseClick(b); verify(!system.open); verify(!shows("Processor")); tryCompare(system, "implicitHeight", low)
             system.width = 120; tryVerify(() => system.implicitHeight > low, 1000, "goes on to a second line"); system.width = 330
             system.host.cfg = {showSystem:true}; verify(system.visible); verify(shows("System info"), "nothing chosen for the line")

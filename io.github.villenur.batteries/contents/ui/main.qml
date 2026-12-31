@@ -240,6 +240,8 @@ PlasmoidItem {
     // The window of the pop-up, in a panel or the tray, for the drawer beside it
     property var popup: null
     readonly property bool panelAbove: Plasmoid.location === Core.Types.TopEdge
+    // On a panel at the bottom the pop-up grows upwards. In the tray it has a fixed size.
+    readonly property bool growsUp: Plasmoid.location === Core.Types.BottomEdge && popup?.appletInterface === root
     fullRepresentation: Extras.Representation {
         id: full
         readonly property var win: Window.window
