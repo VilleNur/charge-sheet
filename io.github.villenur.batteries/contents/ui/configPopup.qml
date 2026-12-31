@@ -16,6 +16,7 @@ KCM.SimpleKCM {
     property alias cfg_endAwakeAt: opt_endAwakeAt.value
     property alias cfg_watts: opt_watts.checked
     property alias cfg_showLimit: opt_showLimit.checked
+    property alias cfg_sysLine: opt_sysLine.currentIndex
     property alias cfg_sysCpu: opt_sysCpu.checked
     property alias cfg_sysMemory: opt_sysMemory.checked
     property alias cfg_sysGpu: opt_sysGpu.checked
@@ -60,11 +61,11 @@ KCM.SimpleKCM {
         Kirigami.Separator { Layout.fillWidth: true }
         Kirigami.FormLayout {
             Layout.fillWidth: true
+            C.ComboBox { id: opt_sysLine; visible: page.cfg_showSystem; Kirigami.FormData.label: "System info line"; model: ["Loads","Temperatures"] }
             RowLayout {
                 visible: page.cfg_showSystem
-                Kirigami.FormData.label: "System info line"
                 C.CheckBox { id: opt_sysCpu; text: "Processor" }
-                C.CheckBox { id: opt_sysMemory; text: "Memory" }
+                C.CheckBox { id: opt_sysMemory; enabled: opt_sysLine.currentIndex===0; text: "Memory" }
                 C.CheckBox { id: opt_sysGpu; text: "Graphics card" }
             }
             C.ComboBox { id: opt_sysPlace; visible: page.cfg_showSystem; Kirigami.FormData.label: "Its details open"; model: ["Inside the pop-up","In a drawer above","In a drawer beside"] }

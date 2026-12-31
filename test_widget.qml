@@ -29,11 +29,17 @@ Item {
     Timer { id: wait; onTriggered: { t.run(); t.next() } }
     function calculations() {
         const G = 2**30, every = {sysCpu:true,sysMemory:true,sysGpu:true}, sysAll = {cpu:12.4,cpuTemp:49.6,clock:4308.3,used:24.9*G,total:61.9*G,gpu:18,gpuTemp:53,video:4.83*G,videoTotal:16*G,down:1.25*2**20,up:80*1024,disk:40.6,uptime:91593}
-        eq(Logic.systemParts(sysAll,every), ["CPU 12% · 50 °C","Memory 25 GiB","GPU 18% · 53 °C"], "system info")
-        eq(Logic.systemParts(sysAll,{sysGpu:true}), ["GPU 18% · 53 °C"], "only what is chosen")
-        eq(Logic.systemParts({cpu:0,cpuTemp:0,used:undefined,gpu:undefined,gpuTemp:null},every), ["CPU 0%"], "what isn't known is left out")
-        eq(Logic.systemRows(sysAll).map(r => r.join(": ")), ["Processor: 12% · 50 °C · 4.3 GHz","Memory: 25 of 62 GiB","Graphics card: 18% · 53 °C","Video memory: 4.8 of 16 GiB","Network: ↓ 1.3 MiB/s  ↑ 80 KiB/s","All disks: 41% full","Running for: 1 day 1 h"], "the details")
-        eq(Logic.systemRows({cpu:3,clock:0,down:"",up:NaN,video:G,uptime:0}), [["Processor","3%"]], "details that aren't known are left out")
+        eq(Logic.systemParts(sysAll,every), ["CPU 12%","RAM 40%","GPU 18%","VRAM 30%"], "system info")
+        eq(Logic.systemParts(sysAll,{sysGpu:true}), ["GPU 18%","VRAM 30%"], "only what is chosen")
+        eq(Logic.systemParts({cpu:0,used:G,total:0,gpu:undefined,video:null,videoTotal:G},every), ["CPU 0%"], "what isn't known is left out")
+        const more = ["Memory: 25 of 62 GiB","Graphics card: 53 °C","Video memory: 4.8 of 16 GiB","Network: ↓ 1.3 MiB/s  ↑ 80 KiB/s","All disks: 41% full","Running for: 1 day 1 h"], sysText = cfg => Logic.systemRows(sysAll,cfg).map(r => r.join(": "))
+        eq(sysText(every), ["Processor: 50 °C · 4.3 GHz"].concat(more), "the details, without what the line shows")
+        eq(sysText({sysGpu:true}).slice(0,2), ["Processor: 12% · 50 °C · 4.3 GHz","Memory: 40% · 25 of 62 GiB"], "loads that aren't on the line")
+        const heat = Object.assign({sysLine:1},every)
+        eq(Logic.systemParts(sysAll,heat), ["CPU 50 °C","GPU 53 °C"], "temperatures on the line")
+        eq(sysText(heat).slice(0,4), ["Processor: 12% · 4.3 GHz","Memory: 40% · 25 of 62 GiB","Graphics card: 18%","Video memory: 30% · 4.8 of 16 GiB"], "then the loads are in the details")
+        eq([every,{sysMemory:true},{sysLine:1,sysMemory:true},{sysLine:1,sysGpu:true},{}].map(Logic.systemChosen), [true,true,false,true,false], "memory has no temperature")
+        eq(Logic.systemRows({cpu:3,cpuTemp:0,clock:0,gpuTemp:null,down:"",up:NaN,video:G,uptime:0},{}), [["Processor","3%"]], "details that aren't known are left out")
         eq([59,1500,11100,172800,187200].map(Logic.upFor), ["1 min","25 min","3 h 5 min","2 days","2 days 4 h"], "running for")
         eq([Logic.systemChosen({}),Logic.systemChosen({showSystem:true}),Logic.systemChosen({sysGpu:true})], [false,false,true], "nothing chosen")
         const usual = "system,batteries,power,awake,programs"

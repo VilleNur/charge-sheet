@@ -176,7 +176,7 @@ function hideHoverBox(item) {
             p.hideImmediately();
 }
 
-function systemChosen(cfg) { return !!(cfg.sysCpu || cfg.sysMemory || cfg.sysGpu) }
+function systemChosen(cfg) { return !!(cfg.sysCpu || cfg.sysGpu || cfg.sysMemory && cfg.sysLine !== 1) } // memory has no temperature
 // "25", "7.4": in GiB, as System Monitor counts it
 function gib(bytes) { const g = bytes/2**30; return g < 9.95 ? g.toFixed(1) : String(Math.round(g)) }
 // "0 KiB/s", "80 KiB/s", "1.2 MiB/s"
@@ -190,21 +190,29 @@ function upFor(seconds) {
     return !d ? span(Math.floor(seconds/60)) : d+(d === 1 ? " day" : " days")+(h%24 ? " "+h%24+" h" : "")
 }
 function known(x) { return typeof x === "number" && isFinite(x) }
-// "12% · 50 °C". No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
-function load(use, temp) { return [known(use) ? Math.round(use)+"%" : "", known(temp) && temp > 0 ? Math.round(temp)+" °C" : ""].filter(x => x).join(" · ") }
+function percent(x) { return known(x) ? Math.round(x)+"%" : "" }
+function part(used, total) { return known(used) && known(total) && total > 0 ? 100*used/total : NaN }
+// No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
+function degrees(x) { return known(x) && x > 0 ? Math.round(x)+" °C" : "" }
 function share(used, total) { return known(used) && known(total) && total > 0 ? gib(used)+" of "+gib(total)+" GiB" : "" }
-// The line: what is chosen and what the computer tells, ["CPU 12% · 50 °C", "Memory 25 GiB", …]. Short, so that
-// it mostly fits on one row: otherwise the pop-up would often change its height while it is open.
+// The line shows how busy or full things are, ["CPU 12%", "RAM 40%", "GPU 18%", "VRAM 30%"], or with sysLine 1 how hot
+// they are, ["CPU 50 °C", "GPU 53 °C"]. Only what is chosen and what the computer tells. Short enough for one row also
+// at 100%, so the pop-up keeps its height.
 function systemParts(v, cfg) {
-    return [["CPU", cfg.sysCpu ? load(v.cpu, v.cpuTemp) : ""], ["Memory", cfg.sysMemory && known(v.used) ? gib(v.used)+" GiB" : ""], ["GPU", cfg.sysGpu ? load(v.gpu, v.gpuTemp) : ""]]
-        .filter(p => p[1]).map(p => p.join(" "))
+    const hot = cfg.sysLine === 1
+    return [["CPU", cfg.sysCpu ? hot ? degrees(v.cpuTemp) : percent(v.cpu) : ""],
+        ["RAM", cfg.sysMemory && !hot ? percent(part(v.used, v.total)) : ""],
+        ["GPU", cfg.sysGpu ? hot ? degrees(v.gpuTemp) : percent(v.gpu) : ""],
+        ["VRAM", cfg.sysGpu && !hot ? percent(part(v.video, v.videoTotal)) : ""]].filter(p => p[1]).map(p => p.join(" "))
 }
-// The details: everything that the computer tells, [["Processor", "12% · 50 °C · 4.3 GHz"], …]
-function systemRows(v) {
-    return [["Processor", [load(v.cpu, v.cpuTemp), known(v.clock) && v.clock > 0 ? (v.clock/1000).toFixed(1)+" GHz" : ""].filter(x => x).join(" · ")],
-        ["Memory", share(v.used, v.total)],
-        ["Graphics card", load(v.gpu, v.gpuTemp)],
-        ["Video memory", share(v.video, v.videoTotal)],
+// The details show the rest, [["Processor", "50 °C · 4.3 GHz"], …]: a load or temperature only if it isn't on the line.
+function systemRows(v, cfg) {
+    const row = list => list.filter(x => x).join(" · "), hot = cfg.sysLine === 1
+    const load = (chosen, x) => chosen && !hot ? "" : percent(x), heat = (chosen, x) => chosen && hot ? "" : degrees(x)
+    return [["Processor", row([load(cfg.sysCpu, v.cpu), heat(cfg.sysCpu, v.cpuTemp), known(v.clock) && v.clock > 0 ? (v.clock/1000).toFixed(1)+" GHz" : ""])],
+        ["Memory", row([load(cfg.sysMemory, part(v.used, v.total)), share(v.used, v.total)])],
+        ["Graphics card", row([load(cfg.sysGpu, v.gpu), heat(cfg.sysGpu, v.gpuTemp)])],
+        ["Video memory", row([load(cfg.sysGpu, part(v.video, v.videoTotal)), share(v.video, v.videoTotal)])],
         ["Network", known(v.down) && known(v.up) ? "↓ "+speed(v.down)+"  ↑ "+speed(v.up) : ""],
         ["All disks", known(v.disk) ? Math.round(v.disk)+"% full" : ""],
         ["Running for", known(v.uptime) && v.uptime > 0 ? upFor(v.uptime) : ""]].filter(r => r[1])

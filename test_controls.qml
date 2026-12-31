@@ -45,15 +45,17 @@ Item {
         function test_systemLine() {
             const b = find(system, i => i.clicked && i.Accessible.name.includes("system info"))
             const shows = text => !!find(system, i => i.text === text)
-            compare(b.Accessible.name, "Show more system info: CPU 12% · 50 °C, Memory 25 GiB, GPU 18%")
+            compare(b.Accessible.name, "Show more system info: CPU 12%, RAM 40%, GPU 18%")
             const low = system.implicitHeight
-            mouseClick(b); verify(system.open); verify(shows("Processor") && shows("25 of 62 GiB") && shows("41% full")); verify(!shows("Network"), "not known")
+            mouseClick(b); verify(system.open); verify(shows("Processor") && shows("50 °C") && shows("25 of 62 GiB") && shows("41% full")); verify(!shows("Network"), "not known")
             tryVerify(() => system.implicitHeight > low, 1000, "grows"); verify(!shows("Open System Monitor")); compare(system.host.opened, 0)
             system.host.cfg = Object.assign({sysMonitor:true}, system.host.cfg)
             const m = find(system, i => i.text === "Open System Monitor" && i.clicked); verify(m); wait(50); mouseClick(m); compare(system.host.opened, 1)
             const row = () => find(system, i => i.text === "Processor").mapToItem(system, 0, 0).y, bar = () => b.mapToItem(system, 0, 0).y
             verify(row() > bar(), "below the line"); system.host.growsUp = true; tryVerify(() => row() < bar(), 1000, "above it"); system.host.growsUp = false; wait(50)
             mouseClick(b); verify(!system.open); verify(!shows("Processor")); tryCompare(system, "implicitHeight", low)
+            const cfg = system.host.cfg; system.host.cfg = Object.assign({}, cfg, {sysLine:1})
+            tryCompare(b.Accessible, "name", "Show more system info: CPU 50 °C"); verify(!shows("CPU 12%"), "the loads are gone at once"); system.host.cfg = cfg; tryVerify(() => shows("RAM 40%"))
             system.width = 120; tryVerify(() => system.implicitHeight > low, 1000, "goes on to a second line"); system.width = 330
             system.host.cfg = {showSystem:true}; verify(system.visible); verify(shows("System info"), "nothing chosen for the line")
             system.host.cfg = {showSystem:false, sysCpu:true}; verify(!system.visible)

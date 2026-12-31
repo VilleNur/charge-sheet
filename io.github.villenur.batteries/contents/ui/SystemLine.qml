@@ -20,13 +20,16 @@ ColumnLayout {
     readonly property bool seen: visible && (Window.window?.visible ?? false) // visible is false too when the tray shows another widget
     property var values: loader.item?.values ?? null
     readonly property var partsNow: values ? Logic.systemParts(values, cfg) : []
-    readonly property var rowsNow: open && values ? Logic.systemRows(values) : []
+    readonly property var rowsNow: open && values ? Logic.systemRows(values, cfg) : []
     // Values come one by one. The last ones stay until as many new ones are there, or the pop-up would jump each time.
     property var oldParts: []
     property var oldRows: []
     onPartsNowChanged: if (partsNow.length >= oldParts.length || settled) oldParts = partsNow
     onRowsNowChanged: if (rowsNow.length >= oldRows.length || settled) oldRows = rowsNow
     property bool settled: false
+    // Other values chosen in the settings: nothing of the old line stays.
+    readonly property string chosen: [cfg.sysLine, cfg.sysCpu, cfg.sysMemory, cfg.sysGpu].join()
+    onChosenChanged: { settled = false; Qt.callLater(() => { oldParts = partsNow; oldRows = rowsNow }) }
     onSettledChanged: if (settled) { oldParts = partsNow; if (open) oldRows = rowsNow }
     readonly property var parts: Logic.systemChosen(cfg) ? oldParts : []
     readonly property var rows: open ? oldRows : []

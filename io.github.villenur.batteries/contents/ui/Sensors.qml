@@ -9,6 +9,7 @@ Item {
     readonly property var values: ({cpu: cpu.value, cpuTemp: cpuTemp.value, clock: clock.value, used: used.value, total: total.value,
         gpu: gpu.value, gpuTemp: gpuTemp.value, video: video.value, videoTotal: videoTotal.value,
         down: down.value, up: up.value, disk: disk.value, uptime: uptime.value})
+    readonly property bool hot: cfg.sysLine === 1 // the line shows temperatures instead of loads
     component One: S.Sensor {
         property bool on: sensors.all
         property string from
@@ -16,11 +17,11 @@ Item {
         enabled: on
         updateRateLimit: 2000
     }
-    One { id: cpu; on: sensors.all || !!sensors.cfg.sysCpu; from: "cpu/all/usage" }
-    One { id: cpuTemp; on: cpu.on; from: "cpu/all/averageTemperature" }
+    One { id: cpu; on: sensors.all || !!sensors.cfg.sysCpu && !sensors.hot; from: "cpu/all/usage" }
+    One { id: cpuTemp; on: sensors.all || !!sensors.cfg.sysCpu && sensors.hot; from: "cpu/all/averageTemperature" }
     One { id: clock; from: "cpu/all/averageFrequency" }
-    One { id: used; on: sensors.all || !!sensors.cfg.sysMemory; from: "memory/physical/used" }
-    One { id: total; from: "memory/physical/total" }
+    One { id: used; on: sensors.all || !!sensors.cfg.sysMemory && !sensors.hot; from: "memory/physical/used" }
+    One { id: total; on: used.on; from: "memory/physical/total" }
     One { id: down; from: "network/all/download" }
     One { id: up; from: "network/all/upload" }
     One { id: disk; from: "disk/all/usedPercent" }
@@ -38,8 +39,9 @@ Item {
         return most > 0 ? sizes.indexOf(most) : -1
     }
     // Some don't tell their memory. Then all of them together, which is mostly the only one.
-    One { id: gpu; on: sensors.graphics && (sensors.card >= 0 || sensors.waited); from: sensors.card >= 0 ? "gpu/gpu"+sensors.card+"/usage" : "gpu/all/usage" }
-    One { id: gpuTemp; on: gpu.on; from: "gpu/gpu"+Math.max(0, sensors.card)+"/temperature" }
-    One { id: video; on: sensors.all && sensors.card >= 0; from: "gpu/gpu"+Math.max(0, sensors.card)+"/usedVram" }
+    readonly property bool found: graphics && (card >= 0 || waited)
+    One { id: gpu; on: sensors.found && (sensors.all || !sensors.hot); from: sensors.card >= 0 ? "gpu/gpu"+sensors.card+"/usage" : "gpu/all/usage" }
+    One { id: gpuTemp; on: sensors.found && (sensors.all || sensors.hot); from: "gpu/gpu"+Math.max(0, sensors.card)+"/temperature" }
+    One { id: video; on: sensors.graphics && sensors.card >= 0 && (sensors.all || !sensors.hot); from: "gpu/gpu"+Math.max(0, sensors.card)+"/usedVram" }
     One { id: videoTotal; on: video.on; from: "gpu/gpu"+Math.max(0, sensors.card)+"/totalVram" }
 }
