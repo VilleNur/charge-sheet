@@ -1,7 +1,7 @@
 # Reporting a security problem
 
 If the problem could put someone's computer, devices or privacy at risk, report it privately:
-[**Report a vulnerability**](https://github.com/VilleNur/plasma-battery-widget/security/advisories/new). Only you and the owner of this
+[**Report a vulnerability**](https://github.com/VilleNur/charge-sheet/security/advisories/new). Only you and the owner of this
 project can read it. Tell which version you use, what happens and how to repeat it. For other bugs, open an
 [ordinary issue](CONTRIBUTING.md).
 

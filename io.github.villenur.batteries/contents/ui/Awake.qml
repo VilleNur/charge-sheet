@@ -5,7 +5,7 @@ import "logic.js" as Logic
 // for both panels. The block belongs to Plasma's process, so it ends when Plasma does.
 QtObject {
     id: awake
-    readonly property string reason: "Keep awake (Batteries and power)"
+    readonly property string reason: "Keep awake (Charge Sheet)"
     readonly property int longest: 24*60 // minutes
     property var control: null
     readonly property bool available: !!control

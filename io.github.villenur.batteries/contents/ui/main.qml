@@ -54,12 +54,12 @@ PlasmoidItem {
     readonly property bool drained: cfg.endAwakeAt>0 && !!power.item?.laptop && !power.item.laptop.plugged && power.item.laptop.percent>=0 && power.item.laptop.percent<=cfg.endAwakeAt
     onDrainedChanged: if (drained && Awake.on) {
         Awake.stop("Ended, as the battery is at "+power.item.laptop.percent+"%")
-        messages.connectSource("exec notify-send -a 'Batteries and power' -i kteatime 'Keep awake ended' 'The battery is at "+Number(power.item.laptop.percent)+"%.'")
+        messages.connectSource("exec notify-send -a 'Charge Sheet' -i kteatime 'Keep awake ended' 'The battery is at "+Number(power.item.laptop.percent)+"%.'")
     }
     // Started by KDE as its own program, so that it stays open if Plasma restarts.
     function openMonitor() {
         root.expanded = false
-        messages.connectSource("kstart --application org.kde.plasma-systemmonitor >/dev/null 2>&1 || notify-send -a 'Batteries and power' -i utilities-system-monitor 'System Monitor could not be opened' 'It may not be installed.'")
+        messages.connectSource("kstart --application org.kde.plasma-systemmonitor >/dev/null 2>&1 || notify-send -a 'Charge Sheet' -i utilities-system-monitor 'System Monitor could not be opened' 'It may not be installed.'")
     }
     P5.DataSource { id: messages; engine: "executable"; onNewData: source => disconnectSource(source) }
     readonly property string awakeText: !Awake.on ? (Awake.note || "Off") : !Awake.until ? "On until you turn it off"+(Awake.note ? " · "+Awake.note : "")
@@ -113,7 +113,7 @@ PlasmoidItem {
     Plasmoid.status: batteries.some(d=>d.low) ? Core.Types.NeedsAttentionStatus : Core.Types.ActiveStatus
     Plasmoid.icon: "input-mouse-battery"
     // Plasma shows no box when there is nothing to put in it.
-    toolTipMainText: !cfg.showTooltip ? "" : uses.length ? uses.map(u => u.title).join(" · ") : "Batteries and power"
+    toolTipMainText: !cfg.showTooltip ? "" : uses.length ? uses.map(u => u.title).join(" · ") : "Charge Sheet"
     toolTipSubText: !cfg.showTooltip ? "" : uses.map(u => u.title+": "+u.apps).concat(batteries.map(d => d.label+" "+percentText(d)), mode ? ["Power mode: "+Logic.modeName(mode)] : [], Awake.on ? ["Keep awake: "+awakeText] : []).join("\n")
     toolTipTextFormat: Text.PlainText
     toolTipItem: cfg.showTooltip ? hoverBox : null
@@ -276,7 +276,7 @@ PlasmoidItem {
             RowLayout {
                 id: top
                 anchors.fill: parent
-                K.Heading { id: title; text: "Batteries and power"; level: 3; elide: Text.ElideRight; Layout.fillWidth: true }
+                K.Heading { id: title; text: "Charge Sheet"; level: 3; elide: Text.ElideRight; Layout.fillWidth: true }
                 // Never at the cost of the title: without room it is in the refresh button's hover text.
                 C.Label { id: updated; visible: title.implicitWidth + implicitWidth + topButtons.implicitWidth + 2*top.spacing <= top.width; text: root.lastUpdate; opacity: 0.7; font: K.Theme.smallFont }
                 RowLayout {

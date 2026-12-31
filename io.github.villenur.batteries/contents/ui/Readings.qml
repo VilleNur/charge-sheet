@@ -9,7 +9,7 @@ ColumnLayout {
     spacing: K.Units.largeSpacing
     C.Label {
         visible: panel.hoverView
-        text: "Batteries and power"
+        text: "Charge Sheet"
         font.weight: Font.DemiBold
     }
     Repeater {

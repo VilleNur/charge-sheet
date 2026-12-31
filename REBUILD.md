@@ -1,4 +1,4 @@
-# Rebuilding the battery widget
+# Rebuilding Charge Sheet, the battery widget
 
 What it is for and why it is made this way, so it can be written again. `README.md` says how to install and use it. Version 4 is the first one meant for others.
 
@@ -67,6 +67,7 @@ A panel widget that says which battery needs attention and nothing else until as
 | The drawer goes away while a full-screen window covers a pop-up that is kept open (`Covered.qml`, 2026-12-31) | KWin puts such a window over the pop-up but under the drawer, which then stood alone over a game. It stays covered while a window on another screen, or none, is in use, and not when another window on the same screen is. Loaded only with the pin on; without it the pop-up closes by itself |
 | The list of programs shows five and then scrolls (2026-12-31) | Asked for. With 14 programs the pop-up was higher than a small screen, over the panel, and the last ones were out of reach. The rows are made for a number, not for the list, or it would jump to the top at each change |
 | A program that gives no name gets its reason as its name; Steam's overlay is "Steam game" and Godot's message "Godot game" (2026-12-31) | Asked for: "Unknown program" and "Gameoverlayui" say nothing. The reason is all Plasma has then. Programs without a name have a row for each reason, as they can be different ones. One game can still have two rows: nothing tells that they belong together |
+| The name is Charge Sheet, before 4.2.0 "Batteries and power" (2026-12-31) | Asked for: a name with some wit that still suits a published program. It lists charges, and the programs that keep the PC awake, with their reasons. The ID, the `battery-widget` folder, the log name and the udev rule keep their names, or settings, history and permission would be lost. "Batteries and power" stays in the first line of the readme, as the name doesn't say what it is |
 
 ## What did not work
 
@@ -107,4 +108,4 @@ Replace `Power.qml` with made-up devices, and let `read.py` look in a folder tha
 Since 2026-12-30 a release has a `.plasmoid` file, for people without Git. It comes from the release's tag, with `metadata.json` at the top of the
 archive. The permission rule isn't in it, because Plasma can't install that. `*.plasmoid` files are not in Git.
 
-`git archive --format=zip --add-file=LICENSE -o batteries-and-power-<VERSION>.plasmoid v<VERSION>:io.github.villenur.batteries`
+`git archive --format=zip --add-file=LICENSE -o charge-sheet-<VERSION>.plasmoid v<VERSION>:io.github.villenur.batteries`

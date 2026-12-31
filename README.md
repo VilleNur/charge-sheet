@@ -1,7 +1,10 @@
-# Batteries and power
+# Charge Sheet
 
-**A panel widget for KDE Plasma 6 that shows which battery needs attention, and little else until you ask.** It covers wireless mice and
+**Batteries and power for KDE Plasma 6: a panel widget that shows which battery needs attention, and little else until you ask.** It covers wireless mice and
 keyboards, other devices Plasma knows, and a laptop's own battery.
+
+A charge sheet is the police's list of what somebody is accused of. This one lists the charge of your devices, and names the programs that
+keep your computer awake. Up to version 4.1.0 it was called *Batteries and power*.
 
 > ## 🤖 Made with AI
 > **The code, tests, texts and icons here were written by an AI assistant**, Claude by Anthropic, in Claude Code. Ville decided what to make, uses it on two computers and asked for changes.
@@ -52,11 +55,11 @@ You need KDE Plasma 6 with its `plasma5support` module, Python 3.9 or newer, and
 and notifications use `notify-send` (package `libnotify`). Most Plasma systems have all of these already.
 Then install it in one of these ways. No root is needed.
 
-**Ready-made file:** download `batteries-and-power-<version>.plasmoid` from the [latest release](https://github.com/VilleNur/plasma-battery-widget/releases/latest), and in
+**Ready-made file:** download `charge-sheet-<version>.plasmoid` from the [latest release](https://github.com/VilleNur/charge-sheet/releases/latest), and in
 the folder where it is:
 
 ```bash
-kpackagetool6 -t Plasma/Applet -i batteries-and-power-*.plasmoid
+kpackagetool6 -t Plasma/Applet -i charge-sheet-*.plasmoid
 ```
 
 To update, use a newer file and `-u` instead of `-i`. The [permission rule](#permission-for-logitech-devices) isn't in the file.
@@ -64,12 +67,12 @@ To update, use a newer file and `-u` instead of `-i`. The [permission rule](#per
 **From source:**
 
 ```bash
-git clone https://github.com/VilleNur/plasma-battery-widget.git
-cd plasma-battery-widget
+git clone https://github.com/VilleNur/charge-sheet.git
+cd charge-sheet
 ./install.sh
 ```
 
-The first time, right-click the panel and choose *Add or Manage Widgets* > *Batteries and power*.
+The first time, right-click the panel and choose *Add or Manage Widgets* > *Charge Sheet*.
 
 To update, run `git pull` and `./install.sh` in the folder.
 
@@ -90,7 +93,7 @@ Without it, the level of a G915 TKL or G502 X can stand still while it charges. 
 if the widget could ask it before. The time beside *No permission to ask it* tells how old that level is.
 
 If you installed the ready-made file, download
-[70-battery-widget.rules](https://github.com/VilleNur/plasma-battery-widget/blob/main/udev/70-battery-widget.rules) into a folder named `udev` first.
+[70-battery-widget.rules](https://github.com/VilleNur/charge-sheet/blob/main/udev/70-battery-widget.rules) into a folder named `udev` first.
 
 ```bash
 sudo install -Dm644 udev/70-battery-widget.rules /etc/udev/rules.d/70-battery-widget.rules

@@ -281,7 +281,7 @@ def update(cache, found, cfg, now):
 
 def notify(name, msg):
     import subprocess
-    try: return subprocess.run(['notify-send','-a','Batteries and power','-i','input-mouse-battery','--',name,msg],timeout=4).returncode==0
+    try: return subprocess.run(['notify-send','-a','Charge Sheet','-i','input-mouse-battery','--',name,msg],timeout=4).returncode==0
     except subprocess.TimeoutExpired: return True   # it may have been shown
     except OSError: return False
 
