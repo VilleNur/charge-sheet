@@ -10,7 +10,7 @@ KCM.SimpleKCM {
         C.CheckBox { id: opt_notifyLow; text: "When the battery gets low"; Kirigami.FormData.label: "Notify" }
         C.CheckBox { id: opt_notifyFull; text: "When it is fully charged" }
 
-        Hint { text: "Notifications are for Logitech devices. Plasma itself warns about the laptop and other devices.\n\nWhat counts as low is set under Devices, where you can also turn notifications off for one device.\n\nWith the widget on several panels you get each notification once. If the low levels differ, the highest one counts. To stop notifications, turn them off in every panel's widget." }
+        Hint { text: "Notifications are for the devices that the widget reads itself. Plasma warns about the laptop and the others, which are marked under Devices.\n\nWhat counts as low is set under Devices, where you can also turn notifications off for one device.\n\nWith the widget on several panels you get each notification once. If the low levels differ, the highest one counts. To stop notifications, turn them off in every panel's widget." }
 
     }
 }

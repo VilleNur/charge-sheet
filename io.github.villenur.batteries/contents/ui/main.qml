@@ -42,7 +42,7 @@ PlasmoidItem {
             low: b.percent>=0 && b.percent<=(rules.laptop?.low || cfg.lowThreshold) && !b.plugged})
     }
     readonly property var batteries: (laptop ? [laptop] : []).concat(store.devices,
-        cfg.system && store.updated ? Logic.others(power.item?.system, store.all, rules, cfg.lowThreshold).filter(d => !d.hide) : [])
+        store.updated ? Logic.others(power.item?.system, store.all, rules, cfg.lowThreshold).filter(d => !d.hide) : [])
         .sort((a,b) => a.order-b.order || a.label.localeCompare(b.label))
     readonly property var shown: Logic.panel(batteries, cfg.mainBattery, cfg.panelMode)
     // A forgotten block must not empty the laptop. Only on the way down, so it can still be turned on below the limit.

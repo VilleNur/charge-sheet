@@ -232,7 +232,7 @@ class Seen(unittest.TestCase):
         self.assertIn('old entry', seen.explain(self.BLANK,self.UP[1:]))
         self.assertIn('serial 7', seen.explain(self.PAD,self.UP))
         self.assertIn("didn't answer", seen.explain(self.PAD,None))
-        self.assertIn('read by the widget', seen.explain(dict(id='ab',name='G502 X'),self.UP))
+        self.assertIn('Read by the widget', seen.explain(dict(id='ab',name='G502 X'),self.UP))
     def test_names(self):
         self.assertEqual([seen.nameless(n) for n in ('','Battery','Battery 12','Unknown Battery','Pad','Battery Pack')], [True]*4+[False]*2)
     def test_messages(self):

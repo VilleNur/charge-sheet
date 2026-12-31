@@ -53,7 +53,7 @@ def supplies(root=Path('/sys/class/power_supply')):
 
 def explain(entry, devices):
     """In words, what the system said about this entry."""
-    own = '' if entry['id'].startswith('system:') else 'Logitech device, read by the widget itself. '
+    own = '' if entry['id'].startswith('system:') else 'Read by the widget itself. '
     if devices is None: return own+"The battery service (UPower) didn't answer"
     if nameless(entry['name']): match = [d for d in devices if not d['model']]
     else: match = [d for d in devices if d['model'] and (d['model'].lower() in entry['name'].lower() or entry['name'].lower() in d['model'].lower())]

@@ -23,7 +23,6 @@
     <entry name="shortStep" type="Int"><default>10</default></entry>
     <entry name="longStep" type="Int"><default>60</default></entry>
     <entry name="endAwakeAt" type="Int"><default>20</default></entry>
-    <entry name="system" type="Bool"><default>true</default></entry>
     <entry name="showPercent" type="Bool"><default>true</default></entry>
     <entry name="bolt" type="Bool"><default>true</default></entry>
     <entry name="useColors" type="Bool"><default>true</default></entry>

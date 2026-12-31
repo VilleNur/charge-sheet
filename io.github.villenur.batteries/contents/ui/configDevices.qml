@@ -19,7 +19,6 @@ KCM.SimpleKCM {
     property alias cfg_lowThreshold: opt_lowThreshold.value
     property alias cfg_history: opt_history.checked
     property alias cfg_offline: opt_offline.checked
-    property alias cfg_system: opt_system.checked
     property alias cfg_interval: opt_interval.value
     property bool cfg_notifyLow // chosen under Notifications; only read here
     property bool cfg_notifyFull
@@ -28,13 +27,12 @@ KCM.SimpleKCM {
         spacing: Kirigami.Units.largeSpacing
         Kirigami.FormLayout {
             Layout.fillWidth: true
-            C.CheckBox { id: opt_system; Kirigami.FormData.label: "Show"; text: "Devices of other brands" }
-            C.CheckBox { id: opt_offline; text: "Disconnected Logitech devices" }
+            C.CheckBox { id: opt_offline; Kirigami.FormData.label: "Show"; text: "Disconnected devices, with their last level" }
             C.SpinBox { id: opt_lowThreshold; Kirigami.FormData.label: "Low means at or below (%)"; from: 1; to: 95; editable: true }
             Item { Kirigami.FormData.isSection: true }
-            C.SpinBox { id: opt_interval; Kirigami.FormData.label: "Read Logitech devices every (seconds)"; from: 10; to: 600; editable: true }
-            C.CheckBox { id: opt_history; text: "Estimate their time until empty" }
-            Hint { text: "The estimate is learned from your own use over the last 30 days and stays on this PC. To stop the learning, turn it off in every panel's widget." }
+            C.SpinBox { id: opt_interval; Kirigami.FormData.label: "Read the levels every (seconds)"; from: 10; to: 600; editable: true }
+            C.CheckBox { id: opt_history; text: "Estimate the time until empty" }
+            Hint { text: "The widget reads some devices itself, and Plasma reads the rest, which are marked below. The last level of disconnected devices, the reading time and the estimate are only for those the widget reads.\n\nThe estimate is learned from your own use over the last 30 days and stays on this PC. To stop the learning, turn it off in every panel's widget." }
         }
         RowLayout {
             Kirigami.Heading { Layout.fillWidth: true; text: "Each device"; level: 3 }
@@ -63,6 +61,7 @@ KCM.SimpleKCM {
                         maximumLength: 35
                         onTextEdited: page.edit(card.modelData.id,"name",text)
                     }
+                    C.Label { visible: !card.ours; text: "Read by Plasma, which also warns when it is low"; opacity: 0.75 }
                     C.SpinBox {
                         Kirigami.FormData.label: "Place in the list (lowest number first):"
                         from: 1; to: 99
