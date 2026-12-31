@@ -237,7 +237,26 @@ PlasmoidItem {
             }
         }
     }
+    // The window of the pop-up, in a panel or the tray, for the drawer beside it
+    property var popup: null
+    readonly property bool panelAbove: Plasmoid.location === Core.Types.TopEdge
     fullRepresentation: Extras.Representation {
+        id: full
+        readonly property var win: Window.window
+        // If the height changes several times quickly, Plasma can miss the last one. Not in the tray: that has its own size.
+        Layout.onMinimumHeightChanged: settle.restart()
+        Timer {
+            id: settle
+            interval: 250
+            onTriggered: {
+                const p = root.popup
+                if (!p?.visible || p.appletInterface !== root) return
+                const right = Math.ceil(full.Layout.minimumHeight + p.topPadding + p.bottomPadding)
+                if (Math.abs(p.height - right) > 1) p.height = right
+            }
+        }
+        Connections { target: root.popup; function onVisibleChanged() { settle.restart() } }
+        onWinChanged: root.popup = Plasmoid.formFactor !== Core.Types.Planar && win?.mainItem ? win : null
         Layout.minimumWidth: K.Units.gridUnit * 17
         Layout.minimumHeight: content.implicitHeight + header.implicitHeight + 30
         // Always as high as the content. Plasma remembers the highest it has been, which would leave an empty space.

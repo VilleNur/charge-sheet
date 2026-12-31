@@ -192,18 +192,19 @@ function upFor(seconds) {
 function known(x) { return typeof x === "number" && isFinite(x) }
 // "12% · 50 °C". No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
 function load(use, temp) { return [known(use) ? Math.round(use)+"%" : "", known(temp) && temp > 0 ? Math.round(temp)+" °C" : ""].filter(x => x).join(" · ") }
-function share(used, total, between) { return known(used) && known(total) && total > 0 ? gib(used)+between+gib(total)+" GiB" : "" }
-// The line: what is chosen and what the computer tells, ["CPU 12% · 50 °C", "Memory 25 / 62 GiB", …]
+function share(used, total) { return known(used) && known(total) && total > 0 ? gib(used)+" of "+gib(total)+" GiB" : "" }
+// The line: what is chosen and what the computer tells, ["CPU 12% · 50 °C", "Memory 25 GiB", …]. Short, so that
+// it mostly fits on one row: otherwise the pop-up would often change its height while it is open.
 function systemParts(v, cfg) {
-    return [["CPU", cfg.sysCpu ? load(v.cpu, v.cpuTemp) : ""], ["Memory", cfg.sysMemory ? share(v.used, v.total, " / ") : ""], ["GPU", cfg.sysGpu ? load(v.gpu, v.gpuTemp) : ""]]
+    return [["CPU", cfg.sysCpu ? load(v.cpu, v.cpuTemp) : ""], ["Memory", cfg.sysMemory && known(v.used) ? gib(v.used)+" GiB" : ""], ["GPU", cfg.sysGpu ? load(v.gpu, v.gpuTemp) : ""]]
         .filter(p => p[1]).map(p => p.join(" "))
 }
 // The details: everything that the computer tells, [["Processor", "12% · 50 °C · 4.3 GHz"], …]
 function systemRows(v) {
     return [["Processor", [load(v.cpu, v.cpuTemp), known(v.clock) && v.clock > 0 ? (v.clock/1000).toFixed(1)+" GHz" : ""].filter(x => x).join(" · ")],
-        ["Memory", share(v.used, v.total, " of ")],
+        ["Memory", share(v.used, v.total)],
         ["Graphics card", load(v.gpu, v.gpuTemp)],
-        ["Video memory", share(v.video, v.videoTotal, " of ")],
+        ["Video memory", share(v.video, v.videoTotal)],
         ["Network", known(v.down) && known(v.up) ? "↓ "+speed(v.down)+"  ↑ "+speed(v.up) : ""],
         ["All disks", known(v.disk) ? Math.round(v.disk)+"% full" : ""],
         ["Running for", known(v.uptime) && v.uptime > 0 ? upFor(v.uptime) : ""]].filter(r => r[1])

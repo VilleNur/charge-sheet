@@ -5,22 +5,34 @@ import org.kde.kirigami as K
 import org.kde.plasma.components as C
 import "logic.js" as Logic
 // Part of the pop-up: system info on one line, and the details after a click on it.
-// Off by default, and read only while it can be seen.
+// They open inside the pop-up or in a drawer. Off by default, and read only while it can be seen.
 ColumnLayout {
     id: line
     required property var host
     readonly property var cfg: host.cfg
     property bool open: false
+    // On the desktop there is no pop-up that a drawer could be beside.
+    readonly property int place: host.popup ? cfg.sysPlace ?? 0 : 0 // 0 inside, 1 above, 2 beside
+    readonly property bool inside: open && place===0
     readonly property bool wanted: !!cfg.showSystem
     readonly property bool seen: visible && (Window.window?.visible ?? false) // visible is false too when the tray shows another widget
     property var values: loader.item?.values ?? null
-    readonly property var parts: values ? Logic.systemParts(values, cfg) : []
-    readonly property var rows: open && values ? Logic.systemRows(values) : []
-    readonly property bool empty: open ? !rows.length : Logic.systemChosen(cfg) && !parts.length
+    readonly property var partsNow: values ? Logic.systemParts(values, cfg) : []
+    readonly property var rowsNow: open && values ? Logic.systemRows(values) : []
+    // Values come one by one. The last ones stay until as many new ones are there, or the pop-up would jump each time.
+    property var oldParts: []
+    property var oldRows: []
+    onPartsNowChanged: if (partsNow.length >= oldParts.length || settled) oldParts = partsNow
+    onRowsNowChanged: if (rowsNow.length >= oldRows.length || settled) oldRows = rowsNow
+    property bool settled: false
+    onSettledChanged: if (settled) { oldParts = partsNow; if (open) oldRows = rowsNow }
+    readonly property var parts: Logic.systemChosen(cfg) ? oldParts : []
+    readonly property var rows: open ? oldRows : []
+    readonly property bool empty: open ? !rowsNow.length : Logic.systemChosen(cfg) && !partsNow.length
     property url reader: "Sensors.qml"
     property bool late: false
-    onSeenChanged: late = false
-    onOpenChanged: late = false
+    onSeenChanged: late = settled = false
+    onOpenChanged: late = settled = false
     spacing: K.Units.smallSpacing
 
     Loader {
@@ -30,6 +42,7 @@ ColumnLayout {
         source: line.reader
         onLoaded: { item.cfg = Qt.binding(() => line.cfg); item.all = Qt.binding(() => line.open) }
     }
+    Timer { interval: 3000; running: line.seen && !line.settled; onTriggered: line.settled = true }
     Timer { interval: 4000; running: line.seen && line.empty && !line.late; onTriggered: line.late = true }
 
     component Small: C.Label {
@@ -52,10 +65,10 @@ ColumnLayout {
         }
         contentItem: RowLayout {
             id: face
-            C.Label { visible: line.open; Layout.fillWidth: true; text: "System info"; font.weight: Font.DemiBold }
+            C.Label { visible: line.inside; Layout.fillWidth: true; text: "System info"; font.weight: Font.DemiBold }
             // Goes on to a second line between two values, never inside one.
             Flow {
-                visible: !line.open
+                visible: !line.inside
                 Layout.fillWidth: true
                 spacing: K.Units.largeSpacing
                 Small {
@@ -63,42 +76,32 @@ ColumnLayout {
                     text: !line.empty ? "System info" : line.late ? "No system info available" : "Reading system info…"
                 }
                 Repeater {
-                    model: line.open ? [] : line.parts
+                    model: line.inside ? [] : line.parts
                     delegate: Small { required property string modelData; text: modelData }
                 }
             }
             K.Icon {
-                source: line.open ? "arrow-up-symbolic" : "arrow-down-symbolic"
+                // Points to where the details open, and back.
+                source: "arrow-"+[["down","up"],["up","down"],["left","right"]][line.place][line.open ? 1 : 0]+"-symbolic"
                 Layout.preferredWidth: K.Units.iconSizes.small
                 Layout.preferredHeight: Layout.preferredWidth
             }
         }
     }
-    ColumnLayout {
-        visible: line.open
+    Loader {
         Layout.fillWidth: true
         Layout.leftMargin: K.Units.smallSpacing
         Layout.rightMargin: K.Units.smallSpacing
-        spacing: K.Units.smallSpacing
-        Small { visible: line.empty; text: line.late ? "No system info available" : "Reading system info…" }
-        Repeater {
-            // Only the number of rows, so that the rows stay while their values change.
-            model: line.rows.length
-            delegate: RowLayout {
-                id: row
-                required property int index
-                readonly property var what: line.rows[index] ?? ["", ""]
-                Layout.fillWidth: true
-                Small { text: row.what[0] }
-                Small { Layout.fillWidth: true; text: row.what[1]; opacity: 1; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; font.features: ({"tnum":1}) }
-            }
-        }
-        C.ToolButton {
-            visible: !!line.cfg.sysMonitor
-            Layout.alignment: Qt.AlignRight
-            text: "Open System Monitor"
-            icon.name: "utilities-system-monitor-symbolic"
-            onClicked: line.host.openMonitor()
-        }
+        active: line.inside
+        visible: active
+        sourceComponent: SystemDetails { info: line }
+    }
+    // The drawer is a window of its own. It goes away with the pop-up, and comes back with it.
+    Loader {
+        id: drawer
+        visible: false
+        active: line.open && line.place>0 && line.seen
+        source: "SystemDrawer.qml"
+        onLoaded: { item.info = line; item.visible = true }
     }
 }

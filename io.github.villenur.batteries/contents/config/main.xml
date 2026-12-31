@@ -25,6 +25,8 @@
     <entry name="sysCpu" type="Bool"><default>true</default></entry>
     <entry name="sysMemory" type="Bool"><default>true</default></entry>
     <entry name="sysGpu" type="Bool"><default>true</default></entry>
+    <!-- where its details open: 0 inside the pop-up, 1 in a drawer above it, 2 beside it -->
+    <entry name="sysPlace" type="Int"><default>0</default></entry>
     <entry name="sysMonitor" type="Bool"><default>false</default></entry>
     <!-- power mode: 0 on a laptop, 1 always, 2 never -->
     <entry name="powerMode" type="Int"><default>0</default></entry>

@@ -35,7 +35,7 @@ Item {
         y: 400; width: 330
         reader: "" // no real sensors
         values: ({cpu:12, cpuTemp:50, used:25*2**30, total:62*2**30, gpu:18, disk:41})
-        host: QtObject { property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
+        host: QtObject { property var popup: null; property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
     }
     TestCase {
         name: "PopUp"
@@ -45,7 +45,7 @@ Item {
         function test_systemLine() {
             const b = find(system, i => i.clicked && i.Accessible.name.includes("system info"))
             const shows = text => !!find(system, i => i.text === text)
-            compare(b.Accessible.name, "Show more system info: CPU 12% · 50 °C, Memory 25 / 62 GiB, GPU 18%")
+            compare(b.Accessible.name, "Show more system info: CPU 12% · 50 °C, Memory 25 GiB, GPU 18%")
             const low = system.implicitHeight
             mouseClick(b); verify(system.open); verify(shows("Processor") && shows("25 of 62 GiB") && shows("41% full")); verify(!shows("Network"), "not known")
             tryVerify(() => system.implicitHeight > low, 1000, "grows"); verify(!shows("Open System Monitor")); compare(system.host.opened, 0)

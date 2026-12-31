@@ -20,7 +20,7 @@ Item {
     One { id: cpuTemp; on: cpu.on; from: "cpu/all/averageTemperature" }
     One { id: clock; from: "cpu/all/averageFrequency" }
     One { id: used; on: sensors.all || !!sensors.cfg.sysMemory; from: "memory/physical/used" }
-    One { id: total; on: used.on; from: "memory/physical/total" }
+    One { id: total; from: "memory/physical/total" }
     One { id: down; from: "network/all/download" }
     One { id: up; from: "network/all/upload" }
     One { id: disk; from: "disk/all/usedPercent" }

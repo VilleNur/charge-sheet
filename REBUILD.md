@@ -45,7 +45,9 @@ A panel widget that says which battery needs attention and nothing else until as
 | A click hides the hover box at once (`hideHoverBox`, 2026-12-31) | Asked for: Plasma keeps it for 0.2 s and fades it, over the pop-up that just opened. `hideImmediately` belongs to an item of Plasma's around the widget, so the parents are searched for it; if a later Plasma lacks it, the box only stays as before |
 | System info in the pop-up, off by default: one line that opens with a click (`SystemLine.qml`, 2026-12-31) | Asked for, for a clean setup where no other widget fits it. The first version opened System Monitor instead; the user didn't like that, so it is now only a button in the open view, off by default. Three choices for the line, not seven: the rest shows when it is open. Small bars were turned down, as they look like battery levels. Never in the panel or the hover box, where it would have to be read all the time |
 | The pop-up's parts can be ordered (`popupOrder`, 2026-12-31), with system info on top | Asked for. One list on the *Pop-up* page has a tick and arrows for each part, and replaced four other options, so the page got shorter. Each part is its own file with a `wanted` property; `main.qml` draws the lines between those that show. The power mode's tick keeps "only on a laptop" until it is clicked |
-| The pop-up is always exactly as high as its content (2026-12-31) | Asked for: a pop-up with an empty space has no purpose. Its height can't be dragged any more. System info doesn't open sideways: the width would change and move everything else |
+| The pop-up is always exactly as high as its content (2026-12-31) | Asked for: a pop-up with an empty space has no purpose. Its height can't be dragged any more. |
+| System info can open in a drawer above or beside the pop-up (`SystemDrawer.qml`, `sysPlace`, 2026-12-31) | Asked for: the pop-up then keeps its size. It is a `PopupPlasmaWindow` that never takes the focus, or the pop-up would close. Plasma doesn't move it when the pop-up grows, so `follow` nudges its margin. On the desktop, where there is no pop-up, the details open inside |
+| `settle` in `main.qml` checks the pop-up's height, and system info keeps its old rows until all new ones are there (2026-12-31) | Values come one by one. The height then changed several times quickly, and Plasma could miss the last one and cut off the content |
 | Five settings pages, not seven (2026-12-31): Keep awake is under *Pop-up*, notifications are under *Devices* beside what counts as low, and *Devices seen* is now *Device history* | Asked for: the pages were messy. Two pages had two options each and a long text that pointed to another page. Labels stay short and hints at most 22 grid units wide, or `FormLayout` puts the labels above the options in a window as wide as Plasma's |
 | Devices are short rows with a tick, arrows and *Options* (2026-12-31) | Each took five lines or more before. The arrows give every listed device a number, as many have the same one from the start. The rows are made again only when a device comes, goes or moves: otherwise typing a name would stop after each letter |
 | `Sensors.qml` is loaded only while the line can be seen, also not while the tray shows another widget (2026-12-31) | Plasma's sensor service, `ksystemstats`, starts by itself. Measured open: about 0.3% of one core and 13 MB in all; closed: no processor time. It is in its own file, so if an update breaks the sensors, only the line says "No system info available" |
@@ -72,6 +74,13 @@ A panel widget that says which battery needs attention and nothing else until as
 - **Testing the closed pop-up with `plasmawindowed`:** it quits when its window closes. Put `SystemLine` in a window of your own, with a second one that stays open.
 - **Only a minimum height for the pop-up, or also a `preferredHeight`:** Plasma saves the pop-up's size and never goes below it after a restart, so an open system info left an empty space. `maximumHeight` must be the same as the minimum. A test must start with a larger `popupHeight` already saved, or it misses this.
 - **Reading a bound property in the handler of the property it depends on:** `rules` still had the old value in `onCfg_deviceRulesChanged`, so the arrows showed the order one step late.
+
+## Testing in a separate desktop
+
+`kwin_wayland --virtual` can run a real `plasmashell` with one panel, without touching the desktop in use: with its own `HOME`, `XDG_RUNTIME_DIR` (mode 700) and
+`dbus-run-session`, an environment cleared with `env -i`, and a panel written into `plasma-org.kde.plasma.desktop-appletsrc`. `LIBGL_ALWAYS_SOFTWARE=1` and
+`KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1` let `spectacle -b -n -f -o` take pictures. Use it for windows, sizes and places: `plasmawindowed` has no panel and no real pop-up.
+Replace `Power.qml` with made-up devices, and let `read.py` look in a folder that doesn't exist.
 
 ## How to check a rebuild
 
