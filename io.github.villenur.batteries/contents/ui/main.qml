@@ -110,7 +110,8 @@ PlasmoidItem {
         if (d.steps) text+=" · Mouse says "+d.percent+", next step "+d.next
         return text
     }
-    Plasmoid.status: batteries.some(d=>d.low) ? Core.Types.NeedsAttentionStatus : Core.Types.ActiveStatus
+    // This keeps a panel that hides itself on the screen. Only for the laptop: a mouse can be low for days.
+    Plasmoid.status: laptop?.low ? Core.Types.NeedsAttentionStatus : Core.Types.ActiveStatus
     Plasmoid.icon: "input-mouse-battery"
     // Plasma shows no box when there is nothing to put in it.
     toolTipMainText: !cfg.showTooltip ? "" : uses.length ? uses.map(u => u.title).join(" · ") : "Charge Sheet"
@@ -140,6 +141,16 @@ PlasmoidItem {
             anchors.centerIn: parent
             columns: root.vertical ? 1 : Math.max(1,icons.count+useIcons.count+3)
             columnSpacing: K.Units.largeSpacing
+            // On an upright panel a text is under its icon, small, and smaller still if the panel is narrow.
+            component Words: C.Label {
+                Layout.alignment: Qt.AlignCenter
+                Layout.maximumWidth: root.vertical && compact.width > 0 ? compact.width : -1
+                horizontalAlignment: Text.AlignHCenter
+                font.pointSize: root.vertical ? K.Theme.smallFont.pointSize : K.Theme.defaultFont.pointSize
+                font.features: ({"tnum":1})
+                fontSizeMode: root.vertical ? Text.HorizontalFit : Text.FixedSize
+                minimumPointSize: 5
+            }
             Repeater {
                 id: useIcons
                 model: root.uses
@@ -148,6 +159,7 @@ PlasmoidItem {
                     source: modelData.icon
                     isMask: true
                     color: modelData.muted ? K.Theme.textColor : K.Theme.negativeTextColor
+                    Layout.alignment: Qt.AlignCenter
                     Layout.preferredWidth: K.Units.iconSizes.smallMedium
                     Layout.preferredHeight: Layout.preferredWidth
                 }
@@ -155,28 +167,33 @@ PlasmoidItem {
             K.Icon {
                 visible: root.cfg.programsIcon && Awake.blocked && !Awake.on
                 source: "system-suspend-inhibited"
+                Layout.alignment: Qt.AlignCenter
                 Layout.preferredWidth: K.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
             }
-            RowLayout {
+            GridLayout {
                 visible: root.cfg.awakeIcon>0 && Awake.on
-                spacing: 4
+                Layout.alignment: Qt.AlignCenter
+                columns: root.vertical ? 1 : 2
+                columnSpacing: 4
+                rowSpacing: 0
                 K.Icon {
                     source: "kteatime-symbolic"
                     isMask: true
                     color: K.Theme.textColor
+                    Layout.alignment: Qt.AlignCenter
                     Layout.preferredWidth: K.Units.iconSizes.smallMedium
                     Layout.preferredHeight: Layout.preferredWidth
                 }
-                C.Label {
-                    visible: root.cfg.awakeIcon===2 && Awake.until>0 && !root.vertical
+                Words {
+                    visible: root.cfg.awakeIcon===2 && Awake.until>0
                     text: Logic.shortSpan(Awake.left)
-                    font.features: ({"tnum":1})
                 }
             }
             K.Icon {
                 visible: !root.shown.length
                 source: "battery-missing-symbolic"
+                Layout.alignment: Qt.AlignCenter
                 Layout.preferredWidth: K.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
             }
@@ -185,19 +202,25 @@ PlasmoidItem {
                 source: root.mode ? Logic.modeIcon(root.mode) : ""
                 isMask: true
                 color: K.Theme.textColor
+                Layout.alignment: Qt.AlignCenter
                 Layout.preferredWidth: K.Units.iconSizes.smallMedium
                 Layout.preferredHeight: Layout.preferredWidth
             }
             Repeater {
                 id: icons
                 model: root.shown
-                delegate: RowLayout {
+                delegate: GridLayout {
                     id: unit
                     required property var modelData
-                    spacing: 4
+                    readonly property string time: root.cfg.showTime ? root.timeText(modelData) : ""
+                    Layout.alignment: Qt.AlignCenter
+                    columns: root.vertical ? 1 : 4
+                    columnSpacing: 4
+                    rowSpacing: 0
                     opacity: modelData.online ? 1 : 0.6
                     MiniBattery {
                         visible: root.cfg.iconStyle===0
+                        Layout.alignment: Qt.AlignCenter
                         percent: root.fill(unit.modelData)
                         charging: unit.modelData.charging
                         showBolt: root.cfg.bolt
@@ -209,6 +232,7 @@ PlasmoidItem {
                     readonly property bool replaced: marked && modelData.kind==="laptop" && root.cfg.iconStyle!==0
                     Mark {
                         visible: unit.replaced
+                        Layout.alignment: Qt.AlignCenter
                         plug: !unit.modelData.charging
                         edge: false
                         color: root.colorFor(unit.modelData)
@@ -219,6 +243,7 @@ PlasmoidItem {
                         source: root.modeInstead(unit.modelData) ? Logic.modeIcon(root.mode) : root.iconFor(unit.modelData.kind==="laptop" ? "laptop" : root.cfg.iconStyle===2 ? "mouse" : root.cfg.iconStyle===3 ? "keyboard" : unit.modelData.kind)
                         isMask: true
                         color: root.colorFor(unit.modelData)
+                        Layout.alignment: Qt.AlignCenter
                         Layout.preferredWidth: K.Units.iconSizes.smallMedium
                         Layout.preferredHeight: Layout.preferredWidth
                         Mark {
@@ -227,11 +252,10 @@ PlasmoidItem {
                             anchors { right: parent.right; bottom: parent.bottom; rightMargin: -3; bottomMargin: -2 }
                         }
                     }
-                    C.Label {
-                        visible: root.cfg.showPercent && !root.vertical
-                        text: root.percentText(unit.modelData) + (root.cfg.showTime && root.timeText(unit.modelData) ? " · "+root.timeText(unit.modelData) : "")
+                    Words {
+                        visible: root.cfg.showPercent
+                        text: root.percentText(unit.modelData) + (unit.time ? (root.vertical ? "\n" : " · ")+unit.time : "")
                         color: root.colorFor(unit.modelData)
-                        font.features: ({"tnum":1})
                     }
                 }
             }

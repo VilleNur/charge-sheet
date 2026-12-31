@@ -169,6 +169,14 @@ function lowest(list) {
     const known = list.filter(d => d.percent >= 0), online = known.filter(d => d.online)
     return (online.length ? online : known).reduce((a,b) => !a || b.percent < a.percent ? b : a, null) || list[0] || null
 }
+// What can be chosen as the main battery: [{text, value}]. A hidden one isn't in the panel, so it isn't here either.
+function mainChoices(list, rules) {
+    const shown = list.filter(b => !rules[b.id]?.hide), laptop = shown.some(b => b.id === "laptop")
+    // Without a laptop's battery these three are the same.
+    return (laptop ? [{text:"The laptop, else the lowest device",value:"auto"},{text:"The laptop",value:"laptop"},{text:"The lowest device, not the laptop",value:"lowest"}]
+                   : [{text:"The lowest device",value:"auto"}])
+        .concat(shown.filter(b => b.id !== "laptop").map(b => ({text: plain((rules[b.id]?.name || "").trim() || b.model), value: b.id})))
+}
 // What the panel shows: the main battery last, next to its place without the others.
 function panel(list, main, mode) {
     const laptop = list.find(d => d.kind === "laptop"), devices = list.filter(d => d.kind !== "laptop")

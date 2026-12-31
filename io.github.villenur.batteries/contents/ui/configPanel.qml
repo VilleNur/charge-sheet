@@ -22,6 +22,8 @@ KCM.SimpleKCM {
     property alias cfg_middleClick: opt_middleClick.currentIndex
     Choices { id: list }
     property int cfg_powerMode: 0 // chosen under Pop-up; only read here
+    property string cfg_deviceRules: "{}" // names and hidden devices, chosen under Devices; only read here
+    readonly property var rules: { try { const o = JSON.parse(cfg_deviceRules || "{}"); return o && typeof o==="object" ? o : {} } catch (e) { return {} } }
     readonly property bool modeShown: cfg_powerMode===1 || cfg_powerMode===0 && list.batteries.some(b => b.id==="laptop")
 
     Kirigami.FormLayout {
@@ -30,15 +32,12 @@ KCM.SimpleKCM {
             id: main
             Kirigami.FormData.label: "Always show"
             textRole: "text"; valueRole: "value"
-            // Without a laptop's battery these three are the same.
-            readonly property bool laptop: list.batteries.some(b => b.id==="laptop")
-            model: (laptop ? [{text:"The laptop, else the lowest device",value:"auto"},{text:"The laptop",value:"laptop"},{text:"The lowest device, not the laptop",value:"lowest"}]
-                           : [{text:"The lowest device",value:"auto"}])
-                .concat(list.batteries.filter(b => b.id!=="laptop").map(b => ({text:Logic.plain(b.model),value:b.id})))
-            // A chosen device may be away just now: keep it chosen.
-            readonly property int chosen: !laptop && ["laptop","lowest"].includes(page.cfg_mainBattery) ? 0 : model.findIndex(m => m.value===page.cfg_mainBattery)
+            model: Logic.mainChoices(list.batteries, page.rules)
+            // A chosen device may be away or hidden just now: keep it chosen. Without a laptop's battery its choices mean the first one.
+            readonly property int place: model.findIndex(m => m.value===page.cfg_mainBattery)
+            readonly property int chosen: place<0 && ["laptop","lowest"].includes(page.cfg_mainBattery) ? 0 : place
             currentIndex: chosen
-            displayText: chosen<0 ? "A device that isn't connected now" : currentText
+            displayText: chosen>=0 ? currentText : page.rules[page.cfg_mainBattery]?.hide ? "A hidden device" : "A device that isn't connected now"
             onActivated: page.cfg_mainBattery = currentValue
         }
         C.ComboBox { id: opt_panelMode; Kirigami.FormData.label: "Other batteries"; model: ["Only when low","Always","Never"] }
