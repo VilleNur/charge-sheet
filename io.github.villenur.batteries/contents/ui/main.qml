@@ -241,7 +241,12 @@ PlasmoidItem {
     property var popup: null
     readonly property bool panelAbove: Plasmoid.location === Core.Types.TopEdge
     // On a panel at the bottom the pop-up grows upwards. In the tray it has a fixed size.
-    readonly property bool growsUp: Plasmoid.location === Core.Types.BottomEdge && popup?.appletInterface === root
+    readonly property bool ownPopup: !!popup && popup.appletInterface === root
+    readonly property bool growsUp: Plasmoid.location === Core.Types.BottomEdge && ownPopup
+    // The tray has the same two buttons of its own, and on the desktop nothing closes.
+    readonly property bool corner: ownPopup && cfg.showButtons
+    hideOnWindowDeactivate: !(corner && cfg.pin)
+    function openSettings() { Plasmoid.internalAction("configure").trigger() }
     fullRepresentation: Extras.Representation {
         id: full
         readonly property var win: Window.window
@@ -259,7 +264,7 @@ PlasmoidItem {
         }
         Connections { target: root.popup; function onVisibleChanged() { settle.restart() } }
         onWinChanged: root.popup = Plasmoid.formFactor !== Core.Types.Planar && win?.mainItem ? win : null
-        Layout.minimumWidth: K.Units.gridUnit * 17
+        Layout.minimumWidth: (root.corner ? K.Units.gridUnit * 19 + K.Units.smallSpacing : K.Units.gridUnit * 17) // room for the buttons beside a full system info line
         Layout.preferredWidth: Layout.minimumWidth // without the top row Plasma would take a wider one of its own
         Layout.minimumHeight: content.implicitHeight + (root.cfg.showHeader ? header.implicitHeight : 0) + 2 * K.Units.largeSpacing
         // Always as high as the content. Plasma remembers the highest it has been, which would leave an empty space.
@@ -269,10 +274,17 @@ PlasmoidItem {
         header: Extras.PlasmoidHeading {
             visible: root.cfg.showHeader
             RowLayout {
+                id: top
                 anchors.fill: parent
-                K.Heading { text: "Batteries and power"; level: 3; Layout.fillWidth: true }
-                C.Label { text: root.lastUpdate; opacity: 0.7; font: K.Theme.smallFont }
-                C.ToolButton { icon.name: "view-refresh-symbolic"; onClicked: store.refresh(true); QQC2.ToolTip.text: "Refresh"; QQC2.ToolTip.visible: hovered }
+                K.Heading { id: title; text: "Batteries and power"; level: 3; elide: Text.ElideRight; Layout.fillWidth: true }
+                // Never at the cost of the title: without room it is in the refresh button's hover text.
+                C.Label { id: updated; visible: title.implicitWidth + implicitWidth + topButtons.implicitWidth + 2*top.spacing <= top.width; text: root.lastUpdate; opacity: 0.7; font: K.Theme.smallFont }
+                RowLayout {
+                    id: topButtons
+                    spacing: 0
+                    C.ToolButton { icon.name: "view-refresh-symbolic"; onClicked: store.refresh(true); QQC2.ToolTip.text: updated.visible ? "Refresh" : "Refresh\n"+root.lastUpdate; QQC2.ToolTip.visible: hovered }
+                    Loader { active: root.corner; visible: active; sourceComponent: Corner { host: root } }
+                }
             }
         }
         ColumnLayout {
@@ -281,9 +293,14 @@ PlasmoidItem {
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: K.Units.largeSpacing }
             // The first part that shows has no line above it.
             property int first: 0
-            function mark() { for (let i = 0; i < parts.count; i++) if (parts.itemAt(i)?.wanted) { first = i; return } }
+            property string firstKind: ""
+            function mark() { for (let i = 0; i < parts.count; i++) if (parts.itemAt(i)?.wanted) { first = i; firstKind = parts.itemAt(i).modelData; return } }
             readonly property var kinds: ({system: systemPart, batteries: batteriesPart, power: powerPart, awake: awakePart, programs: programsPart})
-            Component { id: systemPart; SystemLine { host: root } }
+            // Without the title, the buttons are on the system info line if it is the first, or else on a row of their own.
+            readonly property bool bare: root.corner && !root.cfg.showHeader
+            Component { id: smallCorner; Corner { host: root; small: true } }
+            Loader { active: content.bare && content.firstKind !== "" && content.firstKind !== "system"; visible: active; Layout.alignment: Qt.AlignRight; sourceComponent: smallCorner }
+            Component { id: systemPart; SystemLine { host: root; corner: content.bare && content.firstKind === "system" ? smallCorner : null } }
             Component { id: batteriesPart; Readings { host: root; readonly property bool wanted: true } }
             Component { id: powerPart; PowerPart { host: root } }
             Component { id: awakePart; AwakePart { host: root } }

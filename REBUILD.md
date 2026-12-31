@@ -61,6 +61,7 @@ A panel widget that says which battery needs attention and nothing else until as
 | GitHub runs only `test_read.py`, the shell scripts' syntax and Gitleaks (2026-12-28) | The QML tests need Plasma 6, which GitHub's Ubuntu 24.04 doesn't have. Actions are fixed to a commit, and the workflow can only read |
 | Logitech readings every 2 minutes, not 30 seconds (3.2.0) | A change of cable is noticed at once through UPower, so only the level is later |
 | Both panels' battery widgets read at whole multiples of the interval | They give Plasma the same command at the same moment, so it runs once for both |
+| Settings and keep open buttons in the pop-up's corner (`Corner.qml`, `showButtons`, `pin`, 2026-12-31) | Asked for, the same as in Turku Classes. Without the title row they are on the system info line when it is the first part, so the pop-up gets no higher; else on a small row of their own. Not in the tray, which has the same two, nor on the desktop. The pop-up is a little over 19 grid units wide with them, not 17, which has room for four values at 100%: at 17 the line with VRAM went on to a second row. Hiding the buttons also turns the pin off, or nothing would show why the pop-up stays |
 
 ## What did not work
 

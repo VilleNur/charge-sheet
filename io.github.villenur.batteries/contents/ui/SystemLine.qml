@@ -11,6 +11,7 @@ ColumnLayout {
     required property var host
     readonly property var cfg: host.cfg
     property bool open: false
+    property Component corner: null // the pop-up's buttons, when this line is its top row
     // On the desktop there is no pop-up that a drawer could be beside.
     readonly property int place: host.popup ? cfg.sysPlace ?? 0 : 0 // 0 inside, 1 above, 2 beside
     // The drawer beside the pop-up is as wide as it, and goes to the right if there is no room on the left.
@@ -72,42 +73,47 @@ ColumnLayout {
         sourceComponent: SystemDetails { info: line }
     }
     Inside { active: line.inside && line.upwards }
-    T.AbstractButton {
-        id: button
+    RowLayout {
+        spacing: K.Units.smallSpacing
         Layout.fillWidth: true
-        implicitHeight: face.implicitHeight + 2 * padding
-        padding: K.Units.smallSpacing
-        hoverEnabled: true
-        Accessible.name: (line.open ? "Hide the system info" : "Show more system info") + (line.parts.length ? ": "+line.parts.join(", ") : "")
-        onClicked: line.open = !line.open
-        background: Rectangle {
-            radius: K.Units.cornerRadius
-            color: Qt.alpha(K.Theme.highlightColor, button.pressed ? 0.35 : button.hovered || button.visualFocus ? 0.18 : 0)
-        }
-        contentItem: RowLayout {
-            id: face
-            // The arrow is on the side where the details open.
-            layoutDirection: line.place===2 && !line.onRight ? Qt.RightToLeft : Qt.LeftToRight
-            // Goes on to a second line between two values, never inside one.
-            Flow {
-                Layout.fillWidth: true
-                spacing: K.Units.largeSpacing
-                Small {
-                    visible: !line.parts.length
-                    text: !line.empty ? "System info" : line.late ? "No system info available" : "Reading system info…"
+        T.AbstractButton {
+            id: button
+            Layout.fillWidth: true
+            implicitHeight: face.implicitHeight + 2 * padding
+            padding: K.Units.smallSpacing
+            hoverEnabled: true
+            Accessible.name: (line.open ? "Hide the system info" : "Show more system info") + (line.parts.length ? ": "+line.parts.join(", ") : "")
+            onClicked: line.open = !line.open
+            background: Rectangle {
+                radius: K.Units.cornerRadius
+                color: Qt.alpha(K.Theme.highlightColor, button.pressed ? 0.35 : button.hovered || button.visualFocus ? 0.18 : 0)
+            }
+            contentItem: RowLayout {
+                id: face
+                // The arrow is on the side where the details open.
+                layoutDirection: line.place===2 && !line.onRight ? Qt.RightToLeft : Qt.LeftToRight
+                // Goes on to a second line between two values, never inside one.
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: K.Units.largeSpacing
+                    Small {
+                        visible: !line.parts.length
+                        text: !line.empty ? "System info" : line.late ? "No system info available" : "Reading system info…"
+                    }
+                    Repeater {
+                        model: line.parts
+                        delegate: Small { required property string modelData; text: modelData }
+                    }
                 }
-                Repeater {
-                    model: line.parts
-                    delegate: Small { required property string modelData; text: modelData }
+                K.Icon {
+                    // Points to where the details open, and back.
+                    source: "arrow-"+(line.place===2 ? line.onRight ? ["right","left"] : ["left","right"] : line.place===1 || line.upwards ? ["up","down"] : ["down","up"])[line.open ? 1 : 0]+"-symbolic"
+                    Layout.preferredWidth: K.Units.iconSizes.small
+                    Layout.preferredHeight: Layout.preferredWidth
                 }
             }
-            K.Icon {
-                // Points to where the details open, and back.
-                source: "arrow-"+(line.place===2 ? line.onRight ? ["right","left"] : ["left","right"] : line.place===1 || line.upwards ? ["up","down"] : ["down","up"])[line.open ? 1 : 0]+"-symbolic"
-                Layout.preferredWidth: K.Units.iconSizes.small
-                Layout.preferredHeight: Layout.preferredWidth
-            }
         }
+        Loader { active: !!line.corner; visible: active; sourceComponent: line.corner }
     }
     Inside { active: line.inside && !line.upwards }
     // The drawer is a window of its own. It goes away with the pop-up, and comes back with it.

@@ -30,6 +30,7 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
   temperatures. A click on it shows more, such as network speed and disk space, inside the pop-up or in a drawer above or beside it. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open.
 - **Notifications** when a Logitech device is low, or full if you want.
 - **The pop-up in your order:** choose its parts and move them up or down, under *Pop-up* in the options. The row with the title and refresh button can be hidden too.
+- **Settings and keep open** are buttons in the pop-up's top right corner. With the pin on, the pop-up stays open when you click elsewhere. The system tray has its own two.
 - **Your devices, your way:** name them, put them in order and hide the ones you don't want. *Device history* lists every device the widget has met.
 
 ## What to expect

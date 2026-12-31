@@ -37,6 +37,8 @@ Item {
         values: ({cpu:12, cpuTemp:50, used:25*2**30, total:62*2**30, gpu:18, disk:41})
         host: QtObject { property var popup: null; property bool growsUp: false; property int opened: 0; property var cfg: ({showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}); function openMonitor() { opened++ } }
     }
+    QtObject { id: cornerHost; property int opened: 0; property QtObject cfg: QtObject { property bool pin: false } function openSettings() { opened++ } }
+    Component { id: buttons; Corner { host: cornerHost; small: true } }
     TestCase {
         name: "PopUp"
         when: windowShown
@@ -61,6 +63,20 @@ Item {
             system.width = 120; tryVerify(() => system.implicitHeight > low, 1000, "goes on to a second line"); system.width = 330
             system.host.cfg = {showSystem:true}; verify(system.visible); verify(shows("System info"), "nothing chosen for the line")
             system.host.cfg = {showSystem:false, sysCpu:true}; verify(!system.visible)
+        }
+        function test_corner() {
+            const cfg = system.host.cfg, values = system.values; system.host.cfg = {showSystem:true, sysCpu:true, sysMemory:true, sysGpu:true}
+            system.width = 370; system.values = {cpu:100, used:62*2**30, total:62*2**30, gpu:100, video:16*2**30, videoTotal:16*2**30}; wait(50)
+            verify(find(system, i => i.text === "VRAM 100%"))
+            const low = system.implicitHeight; system.corner = buttons; wait(50)
+            const pin = find(system, i => i.text === "Keep open" && i.toggled), set = find(system, i => i.text === "Settings" && i.clicked)
+            verify(pin && set); verify(low < 34 && system.implicitHeight <= low + 4, "still one line: "+low+", "+system.implicitHeight)
+            compare(Math.round(pin.mapToItem(system, pin.width, 0).x), 370, "in the corner")
+            mouseClick(set); compare(cornerHost.opened, 1); verify(!system.open)
+            mouseClick(pin); compare([cornerHost.cfg.pin,pin.checked], [true,true]); mouseClick(pin); compare([cornerHost.cfg.pin,pin.checked], [false,false])
+            cornerHost.cfg.pin = true; compare(pin.checked, true, "follows the other setting"); cornerHost.cfg.pin = false
+            system.corner = null; system.width = 330; system.values = values
+            system.host.cfg = {showSystem:true}; wait(20); system.host.cfg = cfg; wait(20) // or it keeps the four values for the next test
         }
         function field() { return find(controls, i => i.placeholderText !== undefined && i.accepted) }
         function type(text) {
