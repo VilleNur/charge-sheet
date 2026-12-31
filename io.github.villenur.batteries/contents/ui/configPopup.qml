@@ -7,6 +7,7 @@ import "logic.js" as Logic
 KCM.SimpleKCM {
     id: page
     property string cfg_popupOrder
+    property bool cfg_showHeader
     property bool cfg_showSystem
     property bool cfg_showAwake
     property bool cfg_showPrograms
@@ -38,6 +39,9 @@ KCM.SimpleKCM {
     ColumnLayout {
         spacing: Kirigami.Units.smallSpacing
         Kirigami.Heading { text: "Shown in the pop-up, from the top"; level: 3 }
+        Kirigami.Separator { Layout.fillWidth: true }
+        // Always at the top, so it can't be moved.
+        OrderRow { name: "Title and refresh button"; shown: page.cfg_showHeader; first: true; last: true; onTicked: yes => page.cfg_showHeader = yes }
         Repeater {
             model: page.order
             delegate: ColumnLayout {

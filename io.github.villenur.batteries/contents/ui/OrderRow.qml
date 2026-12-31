@@ -22,6 +22,7 @@ RowLayout {
     C.Label { Layout.fillWidth: true; text: row.name; elide: Text.ElideRight; opacity: row.shown ? 1 : 0.6 }
     component Arrow: C.ToolButton {
         property int step
+        visible: !row.first || !row.last // nowhere to move
         icon.name: step < 0 ? "arrow-up" : "arrow-down"
         onClicked: row.moved(step)
         Accessible.name: "Move "+row.name+(step < 0 ? " up" : " down")

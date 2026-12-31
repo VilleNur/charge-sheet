@@ -18,6 +18,8 @@
     <entry name="showLimit" type="Bool"><default>true</default></entry>
     <entry name="showAwake" type="Bool"><default>true</default></entry>
     <entry name="showPrograms" type="Bool"><default>true</default></entry>
+    <!-- The top row of the pop-up: title, time of the update and refresh button -->
+    <entry name="showHeader" type="Bool"><default>true</default></entry>
     <!-- The parts of the pop-up, from the top -->
     <entry name="popupOrder" type="String"><default>system,batteries,power,awake,programs</default></entry>
     <!-- System info in the pop-up, what its line shows, and the System Monitor button -->

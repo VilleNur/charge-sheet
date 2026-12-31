@@ -260,12 +260,14 @@ PlasmoidItem {
         Connections { target: root.popup; function onVisibleChanged() { settle.restart() } }
         onWinChanged: root.popup = Plasmoid.formFactor !== Core.Types.Planar && win?.mainItem ? win : null
         Layout.minimumWidth: K.Units.gridUnit * 17
-        Layout.minimumHeight: content.implicitHeight + header.implicitHeight + 30
+        Layout.preferredWidth: Layout.minimumWidth // without the top row Plasma would take a wider one of its own
+        Layout.minimumHeight: content.implicitHeight + (root.cfg.showHeader ? header.implicitHeight : 0) + 2 * K.Units.largeSpacing
         // Always as high as the content. Plasma remembers the highest it has been, which would leave an empty space.
         Layout.preferredHeight: Layout.minimumHeight
         Layout.maximumHeight: Plasmoid.formFactor === Core.Types.Planar ? -1 : Layout.minimumHeight
         collapseMarginsHint: true
         header: Extras.PlasmoidHeading {
+            visible: root.cfg.showHeader
             RowLayout {
                 anchors.fill: parent
                 K.Heading { text: "Batteries and power"; level: 3; Layout.fillWidth: true }

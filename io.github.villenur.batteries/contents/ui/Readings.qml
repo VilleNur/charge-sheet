@@ -99,7 +99,7 @@ ColumnLayout {
     }
     C.Label {
         visible: !panel.host.batteries.length || !!panel.host.dataStore.error
-        text: panel.host.dataStore.error || "No batteries found"
+        text: panel.host.dataStore.error || (panel.host.dataStore.updated ? "No batteries found" : "Reading batteries…")
     }
     C.Label {
         visible: panel.hoverView && Awake.on
