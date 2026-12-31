@@ -206,6 +206,7 @@ function systemParts(v, cfg) {
         ["VRAM", cfg.sysGpu && !hot ? percent(part(v.video, v.videoTotal)) : ""]].filter(p => p[1]).map(p => p.join(" "))
 }
 // The details show the rest, [["Processor", "50 °C · 4.3 GHz"], …]: a load or temperature only if it isn't on the line.
+// Always every row, with "" for what the computer doesn't tell.
 function systemRows(v, cfg) {
     const row = list => list.filter(x => x).join(" · "), hot = cfg.sysLine === 1
     const load = (chosen, x) => chosen && !hot ? "" : percent(x), heat = (chosen, x) => chosen && hot ? "" : degrees(x)
@@ -215,7 +216,14 @@ function systemRows(v, cfg) {
         ["Video memory", row([load(cfg.sysGpu, part(v.video, v.videoTotal)), share(v.video, v.videoTotal)])],
         ["Network", known(v.down) && known(v.up) ? "↓ "+speed(v.down)+"  ↑ "+speed(v.up) : ""],
         ["All disks", known(v.disk) ? Math.round(v.disk)+"% full" : ""],
-        ["Running for", known(v.uptime) && v.uptime > 0 ? upFor(v.uptime) : ""]].filter(r => r[1])
+        ["Running for", known(v.uptime) && v.uptime > 0 ? upFor(v.uptime) : ""]]
+}
+// {Processor: "50 °C", …} of the rows that have a value, on top of what was there
+function rowTexts(rows, before) { const all = Object.assign({}, before); for (const r of rows) if (r[1]) all[r[0]] = r[1]; return all }
+// The rows to show. A value that hasn't come yet has its place already, with its last text or "…", so that the box
+// doesn't grow while values come. What the computer turned out not to tell is in 'gone' and is left out.
+function steadyRows(now, last, gone) {
+    return now.filter(r => r[1] || !gone.includes(r[0])).map(r => [r[0], r[1] || last[r[0]] || "…"])
 }
 
 // The batteries in the order they have in the widget, for the settings.

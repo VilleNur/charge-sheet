@@ -39,7 +39,10 @@ Item {
         eq(Logic.systemParts(sysAll,heat), ["CPU 50 °C","GPU 53 °C"], "temperatures on the line")
         eq(sysText(heat).slice(0,4), ["Processor: 12% · 4.3 GHz","Memory: 40% · 25 of 62 GiB","Graphics card: 18%","Video memory: 30% · 4.8 of 16 GiB"], "then the loads are in the details")
         eq([every,{sysMemory:true},{sysLine:1,sysMemory:true},{sysLine:1,sysGpu:true},{}].map(Logic.systemChosen), [true,true,false,true,false], "memory has no temperature")
-        eq(Logic.systemRows({cpu:3,cpuTemp:0,clock:0,gpuTemp:null,down:"",up:NaN,video:G,uptime:0},{}), [["Processor","3%"]], "details that aren't known are left out")
+        eq(Logic.systemRows({cpu:3,cpuTemp:0,clock:0,gpuTemp:null,down:"",up:NaN,video:G,uptime:0},{}), [["Processor","3%"],["Memory",""],["Graphics card",""],["Video memory",""],["Network",""],["All disks",""],["Running for",""]], "every row, also what isn't known")
+        const come = [["Processor","3%"],["Memory",""],["Network",""],["All disks","41% full"]]
+        eq(Logic.steadyRows(come, {Memory:"19 of 62 GiB"}, []), [["Processor","3%"],["Memory","19 of 62 GiB"],["Network","…"],["All disks","41% full"]], "a row has its place before its value")
+        eq(Logic.steadyRows(come, {Memory:"19 of 62 GiB"}, ["Memory","Network","All disks"]), [["Processor","3%"],["All disks","41% full"]], "what isn't told is left out")
         eq([59,1500,11100,172800,187200].map(Logic.upFor), ["1 min","25 min","3 h 5 min","2 days","2 days 4 h"], "running for")
         eq([Logic.systemChosen({}),Logic.systemChosen({showSystem:true}),Logic.systemChosen({sysGpu:true})], [false,false,true], "nothing chosen")
         const usual = "system,batteries,power,awake,programs"

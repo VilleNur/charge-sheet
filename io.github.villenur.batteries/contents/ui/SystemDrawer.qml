@@ -8,22 +8,39 @@ Core.PopupPlasmaWindow {
     id: drawer
     property var info: null // SystemLine.qml
     readonly property var popup: info?.host.popup ?? null
-    visualParent: popup?.mainItem ?? null
-    // Away from the panel. Plasma takes the other side if there is no room.
-    popupDirection: info?.place===2 ? Qt.LeftEdge : info?.host.panelAbove ? Qt.BottomEdge : Qt.TopEdge
-    margin: K.Units.smallSpacing
+    readonly property int gap: K.Units.smallSpacing
+    // Plasma doesn't look for another side: without room it would put the drawer over the pop-up.
+    readonly property bool roomAbove: !!popup && (info.host.panelAbove ? popup.y+popup.height+gap+height <= edge.Screen.virtualY+edge.Screen.height
+        : popup.y-gap-height >= edge.Screen.virtualY)
+    readonly property bool beside: info?.place===2 || !roomAbove
+    visualParent: !popup ? null : beside ? edge : popup.mainItem
+    popupDirection: beside ? info?.onRight ? Qt.RightEdge : Qt.LeftEdge : info?.host.panelAbove ? Qt.BottomEdge : Qt.TopEdge
+    // Plasma centres a drawer on its visualParent, but keeps it 'margin' away from the top of the pop-up. So that the tops are
+    // level, the drawer beside it has no margin: this item is as high as the drawer, and wider than the pop-up by the gap.
+    Item {
+        id: edge
+        parent: drawer.popup?.mainItem ?? null
+        x: -(drawer.popup?.leftPadding ?? 0) - drawer.gap
+        y: -(drawer.popup?.topPadding ?? 0)
+        width: (drawer.popup?.width ?? 0) + 2*drawer.gap
+        height: drawer.height
+    }
+    floating: beside // or Plasma takes the width of the pop-up instead of the item's
+    property int nudge: 0
+    margin: (beside ? 0 : gap) + nudge
+    // Without the focus, or the pop-up would close.
+    flags: Qt.ToolTip | Qt.WindowDoesNotAcceptFocus
+    width: popup?.width ?? 300
+    height: Math.max(1, content.implicitHeight + 2*K.Units.largeSpacing + topPadding + bottomPadding)
     // Plasma places it only when something of its own changes, so tell it when the pop-up has moved or grown.
-    function follow() { margin++; margin-- }
+    function follow() { nudge = 1; nudge = 0 }
+    onHeightChanged: Qt.callLater(follow)
     Connections {
         target: drawer.popup
         function onHeightChanged() { Qt.callLater(drawer.follow) }
         function onYChanged() { Qt.callLater(drawer.follow) }
         function onXChanged() { Qt.callLater(drawer.follow) }
     }
-    // Without the focus, or the pop-up would close.
-    flags: Qt.ToolTip | Qt.WindowDoesNotAcceptFocus
-    width: popup?.width ?? 300
-    height: Math.max(1, content.implicitHeight + 2*K.Units.largeSpacing + topPadding + bottomPadding)
     mainItem: Item {
         ColumnLayout {
             id: content

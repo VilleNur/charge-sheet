@@ -47,7 +47,9 @@ Item {
             const shows = text => !!find(system, i => i.text === text)
             compare(b.Accessible.name, "Show more system info: CPU 12%, RAM 40%, GPU 18%")
             const low = system.implicitHeight
-            mouseClick(b); verify(system.open); verify(shows("Processor") && shows("50 °C") && shows("25 of 62 GiB") && shows("41% full")); verify(!shows("Network"), "not known")
+            mouseClick(b); verify(system.open); verify(shows("Processor") && shows("50 °C") && shows("25 of 62 GiB") && shows("41% full")); verify(shows("Network") && shows("…"), "waits for its value"); wait(30)
+            const high = system.implicitHeight; system.values = Object.assign({down:2048, up:1024}, system.values); tryVerify(() => shows("↓ 2 KiB/s  ↑ 1 KiB/s")); compare(system.implicitHeight, high, "a value that comes later")
+            verify(shows("Running for")); system.settled = true; tryVerify(() => !shows("Running for"), 1000, "not known")
             tryVerify(() => system.implicitHeight > low, 1000, "grows"); verify(!shows("Open System Monitor")); compare(system.host.opened, 0)
             system.host.cfg = Object.assign({sysMonitor:true}, system.host.cfg)
             const m = find(system, i => i.text === "Open System Monitor" && i.clicked); verify(m); wait(50); mouseClick(m); compare(system.host.opened, 1)

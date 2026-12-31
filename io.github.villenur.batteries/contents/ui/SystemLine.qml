@@ -13,6 +13,8 @@ ColumnLayout {
     property bool open: false
     // On the desktop there is no pop-up that a drawer could be beside.
     readonly property int place: host.popup ? cfg.sysPlace ?? 0 : 0 // 0 inside, 1 above, 2 beside
+    // The drawer beside the pop-up is as wide as it, and goes to the right if there is no room on the left.
+    readonly property bool onRight: place>0 && host.popup.x - host.popup.width - K.Units.smallSpacing < Screen.virtualX
     readonly property bool inside: open && place===0
     // Details inside go to the side where the pop-up grows. So the line stays under the mouse, for a second click.
     readonly property bool upwards: place===0 && !!host.growsUp
@@ -20,20 +22,26 @@ ColumnLayout {
     readonly property bool seen: visible && (Window.window?.visible ?? false) // visible is false too when the tray shows another widget
     property var values: loader.item?.values ?? null
     readonly property var partsNow: values ? Logic.systemParts(values, cfg) : []
-    readonly property var rowsNow: open && values ? Logic.systemRows(values, cfg) : []
+    readonly property var rowsNow: open ? Logic.systemRows(values ?? {}, cfg) : []
     // Values come one by one. The last ones stay until as many new ones are there, or the pop-up would jump each time.
     property var oldParts: []
-    property var oldRows: []
+    property var lastRows: ({})
+    property var gone: []
     onPartsNowChanged: if (partsNow.length >= oldParts.length || settled) oldParts = partsNow
-    onRowsNowChanged: if (rowsNow.length >= oldRows.length || settled) oldRows = rowsNow
+    onRowsNowChanged: {
+        const come = rowsNow.filter(r => r[1])
+        if (!come.length) return
+        lastRows = Logic.rowTexts(come, lastRows)
+        if (come.some(r => gone.includes(r[0]))) gone = gone.filter(name => !come.some(r => r[0] === name))
+    }
     property bool settled: false
     // Other values chosen in the settings: nothing of the old line stays.
     readonly property string chosen: [cfg.sysLine, cfg.sysCpu, cfg.sysMemory, cfg.sysGpu].join()
-    onChosenChanged: { settled = false; Qt.callLater(() => { oldParts = partsNow; oldRows = rowsNow }) }
-    onSettledChanged: if (settled) { oldParts = partsNow; if (open) oldRows = rowsNow }
+    onChosenChanged: { settled = false; Qt.callLater(() => { oldParts = partsNow; gone = []; lastRows = Logic.rowTexts(rowsNow) }) }
+    onSettledChanged: if (settled) { oldParts = partsNow; if (open) gone = rowsNow.filter(r => !r[1]).map(r => r[0]) }
     readonly property var parts: Logic.systemChosen(cfg) ? oldParts : []
-    readonly property var rows: open ? oldRows : []
-    readonly property bool empty: open ? !rowsNow.length : Logic.systemChosen(cfg) && !partsNow.length
+    readonly property var rows: Logic.steadyRows(rowsNow, lastRows, gone)
+    readonly property bool empty: open ? !rowsNow.some(r => r[1]) : Logic.systemChosen(cfg) && !partsNow.length
     property url reader: "Sensors.qml"
     property bool late: false
     onSeenChanged: late = settled = false
@@ -93,7 +101,7 @@ ColumnLayout {
             }
             K.Icon {
                 // Points to where the details open, and back.
-                source: "arrow-"+(line.place===2 ? ["left","right"] : line.place===1 || line.upwards ? ["up","down"] : ["down","up"])[line.open ? 1 : 0]+"-symbolic"
+                source: "arrow-"+(line.place===2 ? line.onRight ? ["right","left"] : ["left","right"] : line.place===1 || line.upwards ? ["up","down"] : ["down","up"])[line.open ? 1 : 0]+"-symbolic"
                 Layout.preferredWidth: K.Units.iconSizes.small
                 Layout.preferredHeight: Layout.preferredWidth
             }
