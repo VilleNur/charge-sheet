@@ -9,7 +9,7 @@ This is a one-person hobby project, made with an AI assistant. It is public so t
 - **Want it to work differently?** Make your own version. The [MIT licence](LICENSE) lets you, also without asking.
 
 **Before you post a text or a picture,** remove what is private: your name, user name and computer's name, and serial numbers. *Copy all* on the
-*Devices seen* page takes only the devices' names, types and levels, but a name can be private too, such as "Anna's phone". Don't post what
+*Device history* page takes only the devices' names, types and levels, but a name can be private too, such as "Anna's phone". Don't post what
 *Details* or the system log shows: they have serial numbers and more.
 
 **Security problems:** don't open an issue. Use *Report a vulnerability* on the repository's Security page, which only the owner can read. See

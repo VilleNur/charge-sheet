@@ -240,6 +240,7 @@ PlasmoidItem {
     fullRepresentation: Extras.Representation {
         Layout.minimumWidth: K.Units.gridUnit * 17
         Layout.minimumHeight: content.implicitHeight + header.implicitHeight + 30
+        Layout.preferredHeight: Layout.minimumHeight // or the pop-up grows with the content and never shrinks again
         collapseMarginsHint: true
         header: Extras.PlasmoidHeading {
             RowLayout {

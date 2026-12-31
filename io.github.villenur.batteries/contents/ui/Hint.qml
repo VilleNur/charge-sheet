@@ -5,7 +5,7 @@ import org.kde.kirigami as Kirigami
 // Explains options on a settings page.
 C.Label {
     Layout.fillWidth: true
-    Layout.maximumWidth: Kirigami.Units.gridUnit * 26
+    Layout.maximumWidth: Kirigami.Units.gridUnit * 22
     wrapMode: Text.WordWrap
     opacity: 0.75
 }

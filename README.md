@@ -26,10 +26,10 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
   icon is a help, not a guarantee: it can miss a camera used in an unusual way, or show when a program only keeps the camera open.
 - **Keep awake,** also until a set time, and a list of the programs that block sleep.
 - **Power mode,** and on a laptop the power use and the charge limit, if the laptop has one.
-- **System info,** if you want it: one line in the pop-up with processor use and temperature, memory and graphics card, and also network speed and
-  disk space. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open. A click opens System Monitor.
+- **System info,** if you want it: one line in the pop-up with processor, memory and graphics card. A click on it shows more, such as network speed
+  and disk space. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open.
 - **Notifications** when a Logitech device is low, or full if you want.
-- **Devices seen:** an options page that lists every device the widget has met. Hide the ones you don't want there.
+- **Your devices, your way:** name them, put them in order and hide the ones you don't want. *Device history* lists every device the widget has met.
 
 ## What to expect
 
@@ -144,7 +144,7 @@ sudo udevadm control --reload
 **Bug reports are welcome, code contributions are not:** this is a one-person project. See [CONTRIBUTING.md](CONTRIBUTING.md). You are free to
 make your own version.
 
-*Copy all* on the *Devices seen* page gives the names, types and levels of your devices for a report. It doesn't take serial numbers or kernel
+*Copy all* on the *Device history* page gives the names, types and levels of your devices for a report. It doesn't take serial numbers or kernel
 messages, but look it through before you post it: a device's name can have your own name in it.
 
 ## Files

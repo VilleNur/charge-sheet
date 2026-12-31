@@ -43,21 +43,21 @@ KCM.SimpleKCM {
         }
         C.ComboBox { id: opt_panelMode; Kirigami.FormData.label: "Other batteries"; model: ["Only when low","Always","Never"] }
         C.ComboBox { id: opt_iconStyle; Kirigami.FormData.label: "Icon"; model: ["A battery that fills","The type of device","Always a mouse","Always a keyboard"] }
-        C.CheckBox { id: opt_showPercent; text: "Level in percent beside the icon" }
-        C.CheckBox { id: opt_showTime; enabled: opt_showPercent.checked; text: "Also the time left, when it is known" }
-        C.CheckBox { id: opt_bolt; text: "Bolt while charging, plug when plugged in" }
+        C.CheckBox { id: opt_showPercent; Kirigami.FormData.label: "Beside it"; text: "Level in percent" }
+        C.CheckBox { id: opt_showTime; enabled: opt_showPercent.checked; text: "Time left, when it is known" }
+        C.CheckBox { id: opt_bolt; text: "Bolt when charging, plug when plugged in" }
         Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Other icons" }
-        C.CheckBox { id: opt_showMicrophone; Kirigami.FormData.label: "Show"; text: "Microphone icon, while a program uses it" }
-        C.CheckBox { id: opt_showCamera; text: "Camera icon, while a program uses it" }
-        C.CheckBox { id: opt_modeIcon; enabled: page.modeShown; text: "Power mode icon, when it is Save or Performance" }
-        C.CheckBox { id: opt_programsIcon; text: "Icon, while a program keeps the PC awake" }
-        C.ComboBox { id: opt_awakeIcon; Kirigami.FormData.label: "While Keep awake is on"; model: ["No icon","A cup","A cup and the time left"] }
-        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Mouse" }
+        C.CheckBox { id: opt_showMicrophone; Kirigami.FormData.label: "Show"; text: "Microphone, while a program uses it" }
+        C.CheckBox { id: opt_showCamera; text: "Camera, while a program uses it" }
+        C.CheckBox { id: opt_modeIcon; enabled: page.modeShown; text: "Power mode, when it is Save or Performance" }
+        C.CheckBox { id: opt_programsIcon; text: "Programs that keep the PC awake" }
+        C.ComboBox { id: opt_awakeIcon; Kirigami.FormData.label: "Keep awake"; model: ["No icon","A cup while it is on","A cup and the time left"] }
+        Item { Kirigami.FormData.isSection: true; Kirigami.FormData.label: "Click and hover" }
         C.ComboBox { id: opt_middleClick; Kirigami.FormData.label: "Middle-click"; model: ["Reads the batteries now","Turns Keep awake on or off"] }
-        C.CheckBox { id: opt_showTooltip; Kirigami.FormData.label: "When the mouse is over the widget"; text: "Show a box with the levels" }
-        C.CheckBox { id: opt_bars; enabled: opt_showTooltip.checked; text: "Level bars" }
-        C.CheckBox { id: opt_details; enabled: opt_showTooltip.checked; text: "Status, such as Charging, and when it was read" }
+        C.CheckBox { id: opt_showTooltip; Kirigami.FormData.label: "Hover"; text: "Show a box with the levels" }
+        C.CheckBox { id: opt_bars; enabled: opt_showTooltip.checked; text: "Bars in the box" }
+        C.CheckBox { id: opt_details; enabled: opt_showTooltip.checked; text: "Status and time of reading in the box" }
         Item { Kirigami.FormData.isSection: true }
-        Hint { text: "The options on all these pages are for this panel only. The widget on another panel has its own.\n\nWhat counts as low is set under Devices." + (page.modeShown ? "" : "\n\nThe power mode icon needs the power mode to be shown. Set that under Pop-up.") }
+        Hint { text: "All these pages are for this panel only. The widget on another panel has its own settings." + (page.modeShown ? "" : "\n\nThe power mode can be shown here only if it is shown in the pop-up.") }
     }
 }

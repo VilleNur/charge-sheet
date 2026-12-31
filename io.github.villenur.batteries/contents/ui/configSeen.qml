@@ -61,7 +61,7 @@ KCM.SimpleKCM {
                 Kirigami.Separator { Layout.fillWidth: true }
                 RowLayout {
                     C.Label { Layout.fillWidth: true; text: row.modelData.name || "No name"; textFormat: Text.PlainText; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                    C.CheckBox { visible: part.canHide; text: "Hide"; checked: !!page.parsed(page.cfg_deviceRules)[row.modelData.id]?.hide; onToggled: page.hide(row.modelData.id, checked) }
+                    C.CheckBox { visible: part.canHide; text: "Show"; checked: !page.parsed(page.cfg_deviceRules)[row.modelData.id]?.hide; onToggled: page.hide(row.modelData.id, !checked) }
                     C.Button {
                         visible: part.canHide && list.store.updated>0 && !page.here.includes(row.modelData.id)
                         text: "Forget"
@@ -88,22 +88,23 @@ KCM.SimpleKCM {
         C.Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            text: "Every device with a battery that the widget has seen, also those that aren't connected now. New devices show in the widget until you hide them. Hiding is for this panel only, and a hidden device stays in this list. Forget removes one that isn't connected." + (page.laptop ? " The laptop's own battery is under Devices." : "")
+            text: "Every device with a battery that the widget has seen, also those that aren't connected now." + (page.laptop ? " The laptop's own battery is under Devices." : "")
         }
+        Records { title: "Devices"; empty: "None seen yet."; records: page.log.devices; canHide: true }
+        Item { implicitHeight: Kirigami.Units.largeSpacing }
+        Records { title: "Without a name or level"; empty: "None seen yet."; about: "A log, not more devices: one row for each time an entry showed \"?\" or had no name."; records: page.log.odd }
+        C.Button { text: "Clear log"; icon.name: "edit-clear-history"; visible: page.log.odd.some(r => r.until); onClicked: page.run("clear") }
+        Kirigami.Separator { Layout.fillWidth: true }
         RowLayout {
             C.Button { text: "Refresh"; icon.name: "view-refresh"; onClicked: page.run("show") }
             C.Button {
                 text: "Copy all"; icon.name: "edit-copy"; enabled: page.log.devices.length+page.log.odd.length>0
                 onClicked: { clipboard.text = Logic.copyText(page.log); clipboard.selectAll(); clipboard.copy() }
             }
+            C.Label {
+                Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.75
+                text: "To report a problem, use Copy all. It leaves out serial numbers, but a device's name can have your own name in it. Don't post what Details shows."
+            }
         }
-        C.Label {
-            Layout.fillWidth: true; wrapMode: Text.WordWrap; opacity: 0.75
-            text: "Copy all takes only the names, types and levels of the devices, and when they were seen. Look it through before you post it: a device's name can have your own name in it. Details has more, also serial numbers and kernel messages, so don't post that."
-        }
-        Records { title: "Devices"; empty: "None seen yet."; records: page.log.devices; canHide: true }
-        Item { implicitHeight: Kirigami.Units.largeSpacing }
-        Records { title: "Without a name or level"; empty: "None seen yet."; about: "A log, not more devices: one row for each time an entry showed \"?\" or had no name."; records: page.log.odd }
-        C.Button { text: "Clear log"; icon.name: "edit-clear-history"; visible: page.log.odd.some(r => r.until); onClicked: page.run("clear") }
     }
 }

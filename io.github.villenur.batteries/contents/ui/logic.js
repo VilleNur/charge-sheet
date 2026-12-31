@@ -176,7 +176,7 @@ function hideHoverBox(item) {
             p.hideImmediately();
 }
 
-function systemChosen(cfg) { return ["sysCpu","sysCpuTemp","sysMemory","sysGpu","sysGpuTemp","sysNetwork","sysDisk"].some(k => cfg[k]) }
+function systemChosen(cfg) { return !!(cfg.sysCpu || cfg.sysMemory || cfg.sysGpu) }
 // "25", "7.4": in GiB, as System Monitor counts it
 function gib(bytes) { const g = bytes/2**30; return g < 9.95 ? g.toFixed(1) : String(Math.round(g)) }
 // "0 KiB/s", "80 KiB/s", "1.2 MiB/s"
@@ -184,16 +184,41 @@ function speed(bytes) {
     const k = Math.max(0, bytes)/1024
     return k < 999.5 ? Math.round(k)+" KiB/s" : (k/1024 < 9.95 ? (k/1024).toFixed(1) : Math.round(k/1024))+" MiB/s"
 }
-// The system info that is chosen and that the computer tells: ["CPU 12% · 50 °C", "Memory 25 / 62 GiB", …]
+// "25 min", "3 h 5 min", "2 days 4 h"
+function upFor(seconds) {
+    const h = Math.floor(seconds/3600), d = Math.floor(h/24)
+    return !d ? span(Math.floor(seconds/60)) : d+(d === 1 ? " day" : " days")+(h%24 ? " "+h%24+" h" : "")
+}
+function known(x) { return typeof x === "number" && isFinite(x) }
+// "12% · 50 °C". No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
+function load(use, temp) { return [known(use) ? Math.round(use)+"%" : "", known(temp) && temp > 0 ? Math.round(temp)+" °C" : ""].filter(x => x).join(" · ") }
+function share(used, total, between) { return known(used) && known(total) && total > 0 ? gib(used)+between+gib(total)+" GiB" : "" }
+// The line: what is chosen and what the computer tells, ["CPU 12% · 50 °C", "Memory 25 / 62 GiB", …]
 function systemParts(v, cfg) {
-    const known = x => typeof x === "number" && isFinite(x), parts = []
-    // No sensor gives 0 °C for a part that is in use; some give it when they can't read it.
-    const both = (on, use, hot, temp) => [on && known(use) ? Math.round(use)+"%" : "", hot && known(temp) && temp > 0 ? Math.round(temp)+" °C" : ""].filter(x => x).join(" · ")
-    const cpu = both(cfg.sysCpu, v.cpu, cfg.sysCpuTemp, v.cpuTemp), gpu = both(cfg.sysGpu, v.gpu, cfg.sysGpuTemp, v.gpuTemp)
-    if (cpu) parts.push("CPU "+cpu)
-    if (cfg.sysMemory && known(v.used) && known(v.total) && v.total > 0) parts.push("Memory "+gib(v.used)+" / "+gib(v.total)+" GiB")
-    if (gpu) parts.push("GPU "+gpu)
-    if (cfg.sysNetwork && known(v.down) && known(v.up)) parts.push("↓ "+speed(v.down)+" ↑ "+speed(v.up))
-    if (cfg.sysDisk && known(v.disk)) parts.push("Disks "+Math.round(v.disk)+"% full")
-    return parts
+    return [["CPU", cfg.sysCpu ? load(v.cpu, v.cpuTemp) : ""], ["Memory", cfg.sysMemory ? share(v.used, v.total, " / ") : ""], ["GPU", cfg.sysGpu ? load(v.gpu, v.gpuTemp) : ""]]
+        .filter(p => p[1]).map(p => p.join(" "))
+}
+// The details: everything that the computer tells, [["Processor", "12% · 50 °C · 4.3 GHz"], …]
+function systemRows(v) {
+    return [["Processor", [load(v.cpu, v.cpuTemp), known(v.clock) && v.clock > 0 ? (v.clock/1000).toFixed(1)+" GHz" : ""].filter(x => x).join(" · ")],
+        ["Memory", share(v.used, v.total, " of ")],
+        ["Graphics card", load(v.gpu, v.gpuTemp)],
+        ["Video memory", share(v.video, v.videoTotal, " of ")],
+        ["Network", known(v.down) && known(v.up) ? "↓ "+speed(v.down)+"  ↑ "+speed(v.up) : ""],
+        ["All disks", known(v.disk) ? Math.round(v.disk)+"% full" : ""],
+        ["Running for", known(v.uptime) && v.uptime > 0 ? upFor(v.uptime) : ""]].filter(r => r[1])
+}
+
+// The batteries in the order they have in the widget, for the settings.
+function inOrder(list, rules) {
+    const at = b => rules[b.id]?.order || b.order, name = b => (rules[b.id]?.name || "").trim() || b.model
+    return list.slice().sort((a,b) => at(a)-at(b) || name(a).localeCompare(name(b)))
+}
+// New rules with this one a step up (-1) or down (1). All get a number, as many have the same one from the start.
+function moved(list, rules, id, step) {
+    const ids = inOrder(list, rules).map(b => b.id), i = ids.indexOf(id), to = i+step, next = Object.assign({}, rules)
+    if (i < 0 || to < 0 || to >= ids.length) return next
+    ids.splice(to, 0, ids.splice(i, 1)[0])
+    ids.forEach((key, n) => next[key] = Object.assign({}, next[key], {order: n+1}))
+    return next
 }

@@ -14,8 +14,8 @@ KCM.SimpleKCM {
     property alias cfg_redAt: opt_redAt.value
 
     Kirigami.FormLayout {
-        C.CheckBox { id: opt_useColors; Kirigami.FormData.label: "Numbers, icons and bars"; text: "Colour by level" }
-        Shade { id: opt_green; enabled: opt_useColors.checked; Kirigami.FormData.label: "Normal, and while charging" }
+        C.CheckBox { id: opt_useColors; text: "Colour numbers, icons and bars by level" }
+        Shade { id: opt_green; enabled: opt_useColors.checked; Kirigami.FormData.label: "Normal or charging" }
         RowLayout {
             Kirigami.FormData.label: "Yellow"
             enabled: opt_useColors.checked
@@ -41,7 +41,7 @@ KCM.SimpleKCM {
             C.Label { text: "%" }
         }
 
-        Hint { text: "The colours are used in the panel, the pop-up and the box when the mouse is over the widget. They don't change what counts as low: that is set under Devices." }
-        C.Label { visible: opt_useColors.checked && (opt_redAt.value >= opt_orangeAt.value || opt_orangeAt.value >= opt_yellowAt.value); text: "One of the colours will never show: red must be lower than orange, and orange lower than yellow."; Layout.fillWidth: true; Layout.maximumWidth: Kirigami.Units.gridUnit * 26; wrapMode: Text.WordWrap; color: Kirigami.Theme.negativeTextColor }
+        Hint { text: "The colours don't change what counts as low. That is set under Devices." }
+        C.Label { visible: opt_useColors.checked && (opt_redAt.value >= opt_orangeAt.value || opt_orangeAt.value >= opt_yellowAt.value); text: "One of the colours will never show: red must be lower than orange, and orange lower than yellow."; Layout.fillWidth: true; Layout.maximumWidth: Kirigami.Units.gridUnit * 22; wrapMode: Text.WordWrap; color: Kirigami.Theme.negativeTextColor }
     }
 }
