@@ -102,10 +102,12 @@ PlasmoidItem {
     }
     Plasmoid.status: batteries.some(d=>d.low) ? Core.Types.NeedsAttentionStatus : Core.Types.ActiveStatus
     Plasmoid.icon: "input-mouse-battery"
-    toolTipMainText: uses.length ? uses.map(u => u.title).join(" · ") : "Batteries and power"
-    toolTipSubText: uses.map(u => u.title+": "+u.apps).concat(batteries.map(d => d.label+" "+percentText(d)), mode ? ["Power mode: "+Logic.modeName(mode)] : [], Awake.on ? ["Keep awake: "+awakeText] : []).join("\n")
+    // Plasma shows no box when there is nothing to put in it.
+    toolTipMainText: !cfg.showTooltip ? "" : uses.length ? uses.map(u => u.title).join(" · ") : "Batteries and power"
+    toolTipSubText: !cfg.showTooltip ? "" : uses.map(u => u.title+": "+u.apps).concat(batteries.map(d => d.label+" "+percentText(d)), mode ? ["Power mode: "+Logic.modeName(mode)] : [], Awake.on ? ["Keep awake: "+awakeText] : []).join("\n")
     toolTipTextFormat: Text.PlainText
-    toolTipItem: Readings {
+    toolTipItem: cfg.showTooltip ? hoverBox : null
+    readonly property Item hoverBox: Readings {
         host: root
         hoverView: true
         implicitWidth: K.Units.gridUnit * 16

@@ -27,6 +27,8 @@
     <entry name="showPercent" type="Bool"><default>true</default></entry>
     <entry name="bolt" type="Bool"><default>true</default></entry>
     <entry name="useColors" type="Bool"><default>true</default></entry>
+    <!-- The box when the mouse is over the widget, and what is in it -->
+    <entry name="showTooltip" type="Bool"><default>true</default></entry>
     <entry name="bars" type="Bool"><default>true</default></entry>
     <entry name="details" type="Bool"><default>true</default></entry>
     <entry name="history" type="Bool"><default>true</default></entry>
