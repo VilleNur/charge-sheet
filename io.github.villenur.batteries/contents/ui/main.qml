@@ -240,7 +240,9 @@ PlasmoidItem {
     fullRepresentation: Extras.Representation {
         Layout.minimumWidth: K.Units.gridUnit * 17
         Layout.minimumHeight: content.implicitHeight + header.implicitHeight + 30
-        Layout.preferredHeight: Layout.minimumHeight // or the pop-up grows with the content and never shrinks again
+        // Always as high as the content. Plasma remembers the highest it has been, which would leave an empty space.
+        Layout.preferredHeight: Layout.minimumHeight
+        Layout.maximumHeight: Plasmoid.formFactor === Core.Types.Planar ? -1 : Layout.minimumHeight
         collapseMarginsHint: true
         header: Extras.PlasmoidHeading {
             RowLayout {
@@ -254,9 +256,30 @@ PlasmoidItem {
             id: content
             spacing: K.Units.largeSpacing
             anchors { left: parent.left; right: parent.right; top: parent.top; margins: K.Units.largeSpacing }
-            Readings { host: root; Layout.fillWidth: true }
-            Controls { host: root; Layout.fillWidth: true }
-            SystemLine { host: root; Layout.fillWidth: true }
+            // The first part that shows has no line above it.
+            property int first: 0
+            function mark() { for (let i = 0; i < parts.count; i++) if (parts.itemAt(i)?.wanted) { first = i; return } }
+            readonly property var kinds: ({system: systemPart, batteries: batteriesPart, power: powerPart, awake: awakePart, programs: programsPart})
+            Component { id: systemPart; SystemLine { host: root } }
+            Component { id: batteriesPart; Readings { host: root; readonly property bool wanted: true } }
+            Component { id: powerPart; PowerPart { host: root } }
+            Component { id: awakePart; AwakePart { host: root } }
+            Component { id: programsPart; ProgramsPart { host: root } }
+            Repeater {
+                id: parts
+                model: Logic.partOrder(root.cfg.popupOrder)
+                delegate: ColumnLayout {
+                    id: part
+                    required property string modelData
+                    required property int index
+                    readonly property bool wanted: loader.item?.wanted ?? false
+                    onWantedChanged: Qt.callLater(content.mark)
+                    visible: wanted
+                    spacing: content.spacing
+                    K.Separator { visible: part.index > content.first; Layout.fillWidth: true }
+                    Loader { id: loader; Layout.fillWidth: true; sourceComponent: content.kinds[part.modelData] }
+                }
+            }
         }
     }
 }

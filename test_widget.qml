@@ -36,6 +36,9 @@ Item {
         eq(Logic.systemRows({cpu:3,clock:0,down:"",up:NaN,video:G,uptime:0}), [["Processor","3%"]], "details that aren't known are left out")
         eq([59,1500,11100,172800,187200].map(Logic.upFor), ["1 min","25 min","3 h 5 min","2 days","2 days 4 h"], "running for")
         eq([Logic.systemChosen({}),Logic.systemChosen({showSystem:true}),Logic.systemChosen({sysGpu:true})], [false,false,true], "nothing chosen")
+        const usual = "system,batteries,power,awake,programs"
+        eq(["","awake,system,awake,nonsense"].map(Logic.partOrder).map(String), [usual,"awake,system,batteries,power,programs"], "parts of the pop-up, each once")
+        eq([Logic.partMoved("","batteries",-1),Logic.partMoved("","system",-1),Logic.partMoved("","programs",1),Logic.partMoved("","gone",1)], ["batteries,system,power,awake,programs",usual,usual,usual], "moving a part")
         const four = [{id:"laptop",model:"Laptop",order:1},{id:"m",model:"Mouse",order:10},{id:"b",model:"Tablet",order:30},{id:"a",model:"Pen",order:30}], places = r => Logic.inOrder(four,r).map(b => b.id).join(" ")
         eq([places({}),places({a:{name:"Zed"}}),places({b:{order:5}})], ["laptop m a b","laptop m b a","laptop b m a"], "order in the settings")
         const higher = Logic.moved(four,{b:{name:"Pad",hide:true}},"b",-1)

@@ -29,6 +29,7 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
 - **System info,** if you want it: one line in the pop-up with processor, memory and graphics card. A click on it shows more, such as network speed
   and disk space. It is off by default, under *Pop-up* in the options, and is read only while the pop-up is open.
 - **Notifications** when a Logitech device is low, or full if you want.
+- **The pop-up in your order:** choose its parts and move them up or down, under *Pop-up* in the options.
 - **Your devices, your way:** name them, put them in order and hide the ones you don't want. *Device history* lists every device the widget has met.
 
 ## What to expect

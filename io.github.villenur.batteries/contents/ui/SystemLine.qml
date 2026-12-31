@@ -4,7 +4,7 @@ import QtQuick.Templates as T
 import org.kde.kirigami as K
 import org.kde.plasma.components as C
 import "logic.js" as Logic
-// System info at the bottom of the pop-up: one line, and the details after a click on it.
+// Part of the pop-up: system info on one line, and the details after a click on it.
 // Off by default, and read only while it can be seen.
 ColumnLayout {
     id: line
@@ -21,7 +21,6 @@ ColumnLayout {
     property bool late: false
     onSeenChanged: late = false
     onOpenChanged: late = false
-    visible: wanted
     spacing: K.Units.smallSpacing
 
     Loader {
@@ -39,7 +38,6 @@ ColumnLayout {
         opacity: 0.78
     }
 
-    K.Separator { Layout.fillWidth: true }
     T.AbstractButton {
         id: button
         Layout.fillWidth: true

@@ -82,11 +82,13 @@ KCM.SimpleKCM {
                 Layout.fillWidth: true
                 spacing: Kirigami.Units.smallSpacing
                 Kirigami.Separator { Layout.fillWidth: true }
-                RowLayout {
-                    C.CheckBox { checked: !card.rule.hide; onToggled: page.edit(card.key,"hide",!checked); Accessible.name: "Show "+card.name; C.ToolTip.text: "Show in this panel's widget"; C.ToolTip.visible: hovered }
-                    C.Label { Layout.fillWidth: true; text: card.name; elide: Text.ElideRight; font.weight: Font.DemiBold; opacity: card.rule.hide ? 0.6 : 1 }
-                    C.ToolButton { icon.name: "arrow-up"; enabled: card.index>0; onClicked: page.move(card.key,-1); Accessible.name: "Move "+card.name+" up"; C.ToolTip.text: "Move up"; C.ToolTip.visible: hovered }
-                    C.ToolButton { icon.name: "arrow-down"; enabled: card.index<page.shown.length-1; onClicked: page.move(card.key,1); Accessible.name: "Move "+card.name+" down"; C.ToolTip.text: "Move down"; C.ToolTip.visible: hovered }
+                OrderRow {
+                    name: card.name
+                    shown: !card.rule.hide
+                    first: card.index===0
+                    last: card.index===page.shown.length-1
+                    onTicked: on => page.edit(card.key,"hide",!on)
+                    onMoved: step => page.move(card.key,step)
                     C.Button { text: "Options"; checkable: true; checked: card.open; onClicked: page.opened = card.open ? "" : card.key; Accessible.name: "Options for "+card.name }
                 }
                 Loader {

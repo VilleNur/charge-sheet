@@ -222,3 +222,14 @@ function moved(list, rules, id, step) {
     ids.forEach((key, n) => next[key] = Object.assign({}, next[key], {order: n+1}))
     return next
 }
+
+// The parts of the pop-up from the top. Each one once, whatever is saved.
+function partOrder(text) {
+    const all = ["system","batteries","power","awake","programs"], saved = String(text || "").split(",").filter((p, i, l) => all.includes(p) && l.indexOf(p) === i)
+    return saved.concat(all.filter(p => !saved.includes(p)))
+}
+function partMoved(text, part, step) {
+    const list = partOrder(text), i = list.indexOf(part), to = i+step
+    if (i >= 0 && to >= 0 && to < list.length) list.splice(to, 0, list.splice(i, 1)[0])
+    return list.join(",")
+}

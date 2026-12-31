@@ -1,5 +1,6 @@
 import QtQuick
 import QtTest
+import QtQuick.Layouts
 import "io.github.villenur.batteries/contents/ui"
 // Clicks and types in the lower part of the pop-up, with a stand-in for Plasma, so nothing is really blocked.
 // Run: QT_QPA_PLATFORM=offscreen /usr/lib/qt6/bin/qmltestrunner -input test_controls.qml
@@ -17,13 +18,20 @@ Item {
     }
     QtObject { id: modes; property var profiles: ["power-saver","balanced","performance"]; property string activeProfile: "balanced"; property string degradationReason: ""; function setProfile(p) { activeProfile = p } }
     QtObject { id: battery; property bool supported: true; property bool enabled: false; property var wanted: null; readonly property bool limited: wanted ?? enabled; property int end: 0; property string note: ""; property var asked: []; function limit(on) { asked.push(on); wanted = on } }
-    Controls {
+    ColumnLayout {
         id: controls
         width: 330
-        host: QtObject { property var cfg: ({showAwake:true, showPrograms:true, showLimit:true, shortStep:10, longStep:60}); property bool showProfiles: true; property var supply: battery; property var profileControl: modes; property string awakeText: "" }
+        PowerPart { host: stand; visible: wanted; Layout.fillWidth: true }
+        AwakePart { host: stand; visible: wanted; Layout.fillWidth: true }
+        ProgramsPart { host: stand; visible: wanted; Layout.fillWidth: true }
+    }
+    QtObject {
+        id: stand
+        property var cfg: ({showAwake:true, showPrograms:true, showLimit:true, shortStep:10, longStep:60}); property bool showProfiles: true; property var supply: battery; property var profileControl: modes; property string awakeText: ""
     }
     SystemLine {
         id: system
+        visible: wanted
         y: 400; width: 330
         reader: "" // no real sensors
         values: ({cpu:12, cpuTemp:50, used:25*2**30, total:62*2**30, gpu:18, disk:41})
