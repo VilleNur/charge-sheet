@@ -7,8 +7,8 @@ QtObject {
     id: recorder
     property bool ready: false // the first reading is done
     property var system: []
-    property var logitech: []
-    readonly property string list: ready ? JSON.stringify(Logic.entries(system, logitech)) : ""
+    property var all: []
+    readonly property string list: ready ? JSON.stringify(Logic.entries(system, all)) : ""
     property string told: ""
     onListChanged: if (list) wait.restart()
     // A device that has just connected gets its name a moment later.

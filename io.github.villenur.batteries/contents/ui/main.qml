@@ -19,15 +19,20 @@ PlasmoidItem {
         id: store
         options: ({interval:root.cfg.interval, history:root.cfg.history, offline:root.cfg.offline,
                    notify:root.cfg.notifyLow, full:root.cfg.notifyFull,
-                   low:root.cfg.lowThreshold, rules:root.rules})
+                   low:root.cfg.lowThreshold, rules:root.rules,
+                   system:root.toRemember ? JSON.parse(root.toRemember) : null})
     }
+    // As text, so that it changes only when something in it does. Only after the first reading, which
+    // tells which devices the widget reads itself.
+    readonly property bool hasRead: store.updated>0
+    readonly property string toRemember: hasRead ? JSON.stringify(Logic.toRemember(power.item?.system, store.all)) : ""
     Loader { id: microphone; active: root.cfg.showMicrophone; source: "Microphone.qml" }
     Loader { id: camera; active: root.cfg.showCamera; source: "Camera.qml" }
     Loader { id: power; source: "Power.qml" }
     Loader { id: profiles; active: root.showProfiles; source: "Profiles.qml" }
     Loader { id: supplyLoader; active: !!power.item?.laptop; source: "Supply.qml" }
     readonly property var supply: supplyLoader.item
-    Recorder { ready: store.updated>0; system: power.item?.system ?? []; logitech: store.all }
+    Recorder { ready: root.hasRead; system: power.item?.system ?? []; all: store.all }
     Connections { target: power.item; function onChanged() { store.refresh() } }
     readonly property bool showProfiles: cfg.powerMode===1 || cfg.powerMode===0 && !!laptop
     readonly property var profileControl: profiles.item
@@ -41,8 +46,8 @@ PlasmoidItem {
         return !b || rules.laptop?.hide ? null : Object.assign({}, b, {label: (rules.laptop?.name || "").trim() || b.model, order: rules.laptop?.order || 1,
             low: b.percent>=0 && b.percent<=(rules.laptop?.low || cfg.lowThreshold) && !b.plugged})
     }
-    readonly property var batteries: (laptop ? [laptop] : []).concat(store.devices,
-        store.updated ? Logic.others(power.item?.system, store.all, rules, cfg.lowThreshold).filter(d => !d.hide) : [])
+    readonly property var batteries: (laptop ? [laptop] : []).concat(store.devices.filter(d => !Logic.plasmas(d)),
+        hasRead ? Logic.withMemory(power.item?.system, store.all, rules, cfg.lowThreshold).filter(d => !d.hide) : [])
         .sort((a,b) => a.order-b.order || a.label.localeCompare(b.label))
     readonly property var shown: Logic.panel(batteries, cfg.mainBattery, cfg.panelMode)
     // A forgotten block must not empty the laptop. Only on the way down, so it can still be turned on below the limit.
@@ -93,7 +98,7 @@ PlasmoidItem {
         if (d.full) return "Fully charged"+barred
         if (d.charging) return "Charging"+barred
         let text = d.low ? "Low battery" : "On battery"
-        if (cfg.history && !d.id.startsWith("system:") && !d.approximate && d.percent>0) {
+        if (cfg.history && !d.approximate && d.percent>0 && (d.hours>0 || !Logic.plasmas(d))) {
             if (d.hours<0) text+=" · Learning usage"
             else text+=" · About " + (d.hours<1 ? Math.max(1,Math.round(d.hours*60))+" min" : Math.round(d.hours)+" h") + " of use until empty"
         }

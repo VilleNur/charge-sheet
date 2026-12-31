@@ -188,11 +188,19 @@ def readings(folder, now, force):
         except Exception as e: print('battery-widget:', repr(e), file=sys.stderr)
     return found
 
+def from_plasma(listed):
+    """The devices Plasma reads, as the widget lists them, in the form of the others here."""
+    return {d['id']: dict(id=d['id'], model=d['model'], kind=d['kind'], percent=round(d['percent']), approximate=False, online=True,
+                          charging=d['charging'], full=d['full'], missing=False) for d in listed or []}
+
 def update(cache, found, cfg, now):
     alerts, rows = [], []
     for key in list(cache):
         if key not in found and now-cache[key]['seen']>30*DAY: del cache[key]
     for key in sorted(set(cache)|set(found)):
+        plasmas = key.startswith('system:')
+        # Without Plasma's list (at the start, or from a settings page) nothing is known about these.
+        if plasmas and cfg.get('system') is None: continue
         prev = cache.get(key, {})
         d = found.get(key,prev.get('device',{})).copy()
         idle = d.pop('idle','') if key in found else ''
@@ -213,8 +221,9 @@ def update(cache, found, cfg, now):
         cache[key] = state
         rule = cfg.get('rules',{}).get(key,{})
         d['label'] = rule.get('name','').strip() or d['model']
-        d['order'] = rule.get('order',{'mouse':10,'keyboard':20,'other':30}[d['kind']])
-        silent = rule.get('hide',False) or bool(d.get('asof'))  # hidden in this panel, or an old level: no notifications from it
+        d['order'] = rule.get('order',30 if plasmas else {'mouse':10,'keyboard':20,'other':30}[d['kind']])
+        # No notifications: hidden in this panel, an old level, or Plasma sends them.
+        silent = rule.get('hide',False) or bool(d.get('asof')) or plasmas
         threshold = rule.get('low',0) or cfg.get('low',15)
         pct = d['percent']
         known = d['online'] and found[key]['percent']>=0
@@ -288,7 +297,7 @@ def main():
         try: cache=json.loads(path.read_text())
         except (OSError,ValueError): cache={}
         now=int(time.time())
-        found=readings(folder,now,cfg.get('ask',False))
+        found=readings(folder,now,cfg.get('ask',False))|from_plasma(cfg.get('system'))
         try: rows,alerts=update(cache,found,cfg,now)
         except (AttributeError,IndexError,KeyError,TypeError,ValueError):  # not a file of ours
             cache={}

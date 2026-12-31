@@ -49,6 +49,12 @@ Item {
         eq(p.map(x => [x.name,x.reasons,Logic.blocks(x)]), [["Brave",["Video","Audio"],"blocks sleep and screen lock"],["Zoom",["Call"],"may not block sleep"]], "programs")
         const sys = [["Logitech G502 X LS","mouse",77],["Wacom Intuos Pro M Pen","other",100],["Microsoft Number Pad","keyboard",12],["Logi Pebble","mouse",100]].map(([name,kind,percent]) => ({name,kind,percent,charging:false,full:false}))
         const own = [{model:"G502 X"},{model:"Pebble",hide:true}]
+        const kept = (name,more) => Object.assign({id:"system:"+name,model:name,label:name,kind:"other",percent:40,hours:-1,online:false,missing:true},more)
+        const all = own.concat([kept("Wacom Intuos Pro M Pen",{hours:7,missing:false,online:true}),kept("Pad"),kept("Never read",{percent:-1}),kept("Logitech G502 X LS",{kind:"mouse"})])
+        eq(Logic.withMemory(sys,all,{},15).map(d => [d.label,d.percent,d.hours,!!d.missing]), [["Wacom Intuos Pro M Pen",100,7,false],["Microsoft Number Pad",12,-1,false],["Pad",40,-1,true]], "remembered devices")
+        eq(Logic.withMemory([Object.assign({},sys[1],{charging:true})],all,{},15)[0].hours, -1, "no time left while charging")
+        eq(Logic.toRemember(sys.concat([{name:"Battery 2",kind:"other",percent:5}]),all).map(d => d.model), ["Wacom Intuos Pro M Pen","Microsoft Number Pad"], "what to remember")
+        eq(Logic.entries([],all.concat([{id:"a",model:"G5",kind:"mouse",percent:1}])).map(d => d.id).filter(i => i), ["a"], "a remembered device isn't seen again")
         eq(Logic.others(sys,own,{},15).map(d => [d.label,d.low]), [["Wacom Intuos Pro M Pen",false],["Microsoft Number Pad",true]], "other brands")
         eq(Logic.others(sys,own,{"system:Wacom Intuos Pro M Pen":{hide:true}},15).map(d => d.hide), [true,false], "hidden in the options")
         eq(Logic.others([{name:"Pad",kind:"other",percent:0,charging:false,full:false}],[],{},15).map(d => [d.percent,d.low]), [[-1,false]], "0% means unknown")

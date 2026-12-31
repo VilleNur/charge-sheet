@@ -32,7 +32,7 @@ KCM.SimpleKCM {
             Item { Kirigami.FormData.isSection: true }
             C.SpinBox { id: opt_interval; Kirigami.FormData.label: "Read the levels every (seconds)"; from: 10; to: 600; editable: true }
             C.CheckBox { id: opt_history; text: "Estimate the time until empty" }
-            Hint { text: "The widget reads some devices itself, and Plasma reads the rest, which are marked below. The last level of disconnected devices, the reading time and the estimate are only for those the widget reads.\n\nThe estimate is learned from your own use over the last 30 days and stays on this PC. To stop the learning, turn it off in every panel's widget." }
+            Hint { text: "The widget reads some devices itself, at this interval. Plasma reads the rest, which are marked below.\n\nThe estimate is learned from your own use over the last 30 days and stays on this PC. It is rougher for a device that tells its level only in big steps. To stop the learning, turn it off in every panel's widget." }
         }
         RowLayout {
             Kirigami.Heading { Layout.fillWidth: true; text: "Each device"; level: 3 }

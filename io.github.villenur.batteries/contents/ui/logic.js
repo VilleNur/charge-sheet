@@ -79,19 +79,32 @@ function same(b, d) {
     const sure = k => k === "mouse" || k === "keyboard"
     return b.name.toLowerCase().includes(d.model.toLowerCase()) && !(sure(b.kind) && sure(d.kind) && b.kind !== d.kind)
 }
-function others(system, logitech, rules, low) {
-    return (system || []).filter(b => !logitech.some(d => same(b, d))).map(b => {
+function plasmas(d) { return String(d.id).startsWith("system:") }
+function others(system, all, rules, low) {
+    const own = all.filter(d => !plasmas(d))
+    return (system || []).filter(b => !own.some(d => same(b, d))).map(b => {
         const id = "system:"+b.name, rule = rules[id] || {}, limit = rule.low || low
         return {id: id, model: b.name, label: (rule.name || "").trim() || b.name, kind: b.kind, order: rule.order || 30, percent: b.percent || -1, // 0: not known yet
             online: true, missing: false, approximate: false, charging: b.charging, full: b.full, hours: -1,
             low: b.percent > 0 && b.percent <= limit && !b.charging && !b.full, hide: !!rule.hide}
     })
 }
+// What read.py remembers of them. One without a name can't be recognised again.
+function toRemember(system, all) {
+    return others(system, all, {}, 15).filter(d => !nameless(d.model))
+        .map(d => ({id: d.id, model: d.model, kind: d.kind, percent: d.percent, charging: d.charging, full: d.full}))
+}
+// Those connected now, with the time left that read.py has learned, and the others with their last level.
+function withMemory(system, all, rules, low) {
+    const own = all.filter(d => !plasmas(d)), old = all.filter(plasmas), live = others(system, all, rules, low)
+    for (const d of live) if (d.percent > 0 && !d.charging && !d.full) d.hours = old.find(o => o.id === d.id)?.hours ?? -1
+    return live.concat(old.filter(o => o.missing && o.percent >= 0 && !live.some(d => d.id === o.id) && !own.some(d => same({name: o.model, kind: o.kind}, d))))
+}
 // Plasma calls a battery without a name "Battery", "Battery 2" and so on.
 function nameless(name) { return !name || /^((Unknown )?Battery( \d+)?|Device|Unknown)$/i.test(name) }
 // All entries for the record of devices (seen.py). No percentages, or each change would count as news.
-function entries(system, logitech) {
-    return others(system, logitech, {}, 15).concat(logitech)
+function entries(system, all) {
+    return others(system, all, {}, 15).concat(all.filter(d => !plasmas(d)))
         .map(d => ({id: d.id, name: d.model, kind: d.kind, level: d.percent >= 0})).sort((a,b) => a.id < b.id ? -1 : 1)
 }
 // "Battery · No level · 27 Dec 18:39:02 to 18:41:10", or "G502 X · First seen 27 Dec 18:39"

@@ -41,6 +41,30 @@ class Alerts(unittest.TestCase):
                 for full in order: sent += read.update(cache, d, CFG|dict(full=full), 10**9+step*30)[1]
             self.assertEqual([a[3] for a in sent], ['Fully charged'])
 
+class FromPlasma(unittest.TestCase):
+    """Devices of other brands, which Plasma reads."""
+    def go(self, cache, now, percent=None, cfg=CFG, **more):
+        listed = [] if percent is None else [dict(id='system:Pad',model='Pad',kind='headset',percent=percent,charging=False,full=False)|more]
+        cfg = cfg|dict(system=listed)
+        return read.update(cache, read.from_plasma(listed), cfg, now)
+    def test_last_level_and_no_notifications(self):
+        cache, now, sent = {}, 10**9, []
+        for step, more in enumerate((dict(percent=60,charging=True), dict(percent=100,full=True), dict(percent=40), dict(percent=9))):
+            sent += self.go(cache, now+step*60, **more)[1]
+        self.assertEqual(sent, [])
+        row = self.go(cache, now+9999)[0][0]
+        self.assertEqual((row['missing'],row['online'],row['percent'],row['last'],row['low'],row['order']), (True,False,9,now+180,False,30))
+        self.assertEqual(self.go(cache, now+9999, cfg=CFG|dict(offline=False))[0], [])
+        self.assertEqual(read.update(cache, {}, CFG, now+9999)[0], [], 'no list from Plasma: nothing is known')
+        self.assertIn('system:Pad', cache)
+        self.assertEqual((self.go(cache, now+31*read.DAY)[0], cache), ([], {}))
+    def test_time_left(self):
+        for big in (1, 10):   # some tell their level only in steps of 10
+            cache, now, use = {}, 10**9, 1200
+            for i in range(0, 65*use, 120): rows, _ = self.go(cache, now+i, -(-(100-i//use)//big)*big)
+            true = 36*use/3600
+            self.assertAlmostEqual(rows[0]['hours'], true, delta=true*(.1 if big==1 else .35), msg=big)
+
 class Files(unittest.TestCase):
     """The whole program, with its own folders and a stand-in for notify-send."""
     def setUp(self):

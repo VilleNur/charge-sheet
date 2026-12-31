@@ -19,7 +19,8 @@ keyboards, other devices Plasma knows, and a laptop's own battery.
 - **A small panel.** One main battery: the laptop's, or else the lowest device. Others appear only when they are low.
 - **Right levels while charging.** The Linux kernel doesn't update the levels of some Logitech devices on the cable, such as the G915 TKL
   and G502 X. The widget asks the devices themselves. Some [need permission](#permission-for-logitech-devices) for that.
-- **Time left,** learned from how you use the device.
+- **Time left,** learned from how you use the device, and the **last level** of a device that is disconnected. Both work for every brand that
+  Plasma knows. The time is rougher for a device that tells its level only in big steps.
 - **Hover** over the widget for a box with all the levels. It can be made smaller or turned off under *Panel* in the options.
 - **Microphone and camera.** A red icon shows while a program uses one, with the program's name on hover. Both can be switched off. The camera
   icon is a help, not a guarantee: it can miss a camera used in an unusual way, or show when a program only keeps the camera open.
@@ -107,7 +108,7 @@ sends. Solaar's rule allows the same, for more devices. How to undo it is under 
 
 The widget makes no network connections and sends nothing anywhere. It keeps these on your computer, in `~/.local/state/battery-widget/`:
 
-- `devices.json` and `steps.json`: the last levels, and how fast each battery has emptied.
+- `devices.json` and `steps.json`: each device's name and last level, and how fast its battery has emptied.
 - `seen.json`: each device from the first time it was seen, with its name, **serial number or Bluetooth address**, and what the system said then.
   With it are the other battery devices connected at that moment, and the last few messages of the kernel, which can be about other hardware.
   *Forget* on the options page removes the device from all three files, but not from what was saved with other devices, or from the system log.
